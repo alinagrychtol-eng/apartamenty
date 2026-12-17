@@ -39,7 +39,7 @@ button:active{transform:scale(.96);box-shadow:0 2px 6px rgba(11,79,140,.3)}
 <section id="scheduleView" class="card view active"><h2>Lista apartamentów</h2><div id="schedule" class="schedule">
 <div class="room"><div class="roomTop"><span class="roomName">Apartament 1</span><span class="pill free">WOLNY</span></div></div><div class="room"><div class="roomTop"><span class="roomName">Apartament 2</span><span class="pill free">WOLNY</span></div></div><div class="room"><div class="roomTop"><span class="roomName">Apartament 3</span><span class="pill free">WOLNY</span></div></div><div class="room"><div class="roomTop"><span class="roomName">Apartament 4</span><span class="pill free">WOLNY</span></div></div><div class="room"><div class="roomTop"><span class="roomName">Apartament 5</span><span class="pill free">WOLNY</span></div></div><div class="room"><div class="roomTop"><span class="roomName">Apartament 6</span><span class="pill free">WOLNY</span></div></div><div class="room"><div class="roomTop"><span class="roomName">Apartament 7</span><span class="pill free">WOLNY</span></div></div><div class="room"><div class="roomTop"><span class="roomName">Apartament 1a</span><span class="pill free">WOLNY</span></div></div><div class="room"><div class="roomTop"><span class="roomName">Apartament 2a</span><span class="pill free">WOLNY</span></div></div>
 </div></section>
-<section id="calView" class="card view"><div class="calHead"><button type="button" id="calPrev" aria-label="Poprzedni miesiąc">‹</button><div class="calTitle" id="calTitle"></div><button type="button" id="calNext" aria-label="Następny miesiąc">›</button></div><label>Apartament</label><select id="calApt"><option value="">Wszystkie</option></select><div class="calGrid" id="calGrid"></div><div class="calList" id="calList"></div></section><div id="manageView" class="view"><section class="card dict"><h2>Podyktuj rezerwację</h2><div class="small" style="margin-bottom:8px">Dotknij pola, potem mikrofon na klawiaturze i powiedz np.: „Apartament 3, Jan Kowalski, telefon 500 100 200, od 20 grudnia 15:00 do 23 grudnia 11:00, 600 zł, zaliczka”.</div><textarea id="dictText" placeholder="Tu pojawi się podyktowany tekst"></textarea><div class="actions" style="margin-top:0"><button type="button" id="dictMic" class="warning" style="display:none">Mów</button><button type="button" id="dictFill" class="success">Wypełnij</button></div><div class="small" id="dictInfo" style="margin-top:8px"></div></section><section class="card"><h2>Nowa rezerwacja</h2><form id="form"><label>Apartament</label><select id="apartment" required></select><label>Imię i nazwisko</label><input id="guest" required><div class="grid2"><div><label>Telefon</label><input id="phone" type="tel"></div><div><label>E-mail</label><input id="email" type="email"></div></div><div class="period"><b>Rozpoczęcie</b><label>Data rozpoczęcia</label><input id="startDate" type="date" required><label>Godzina rozpoczęcia</label><input id="startTime" type="time" required></div><div class="period"><b>Zakończenie</b><label>Data zakończenia</label><input id="endDate" type="date" required><label>Godzina zakończenia</label><input id="endTime" type="time" required></div><div class="grid2"><div><label>Cena PLN</label><input id="price" type="number" min="0" required></div><div><label>Płatność</label><select id="payment"><option>Brak wpłaty</option><option>Zaliczka</option><option>Opłacone</option></select></div></div><label>Notatka</label><textarea id="note"></textarea><button type="submit">Zapisz rezerwację</button></form></section><section class="card"><h2>Rezerwacje</h2><div class="tabs"><button type="button" id="activeTab" class="active" onclick="setTab('active')">Aktywne</button><button type="button" id="historyTab" onclick="setTab('history')">Historia</button></div><input id="search" type="search" placeholder="Szukaj klienta"><div id="bookingList"></div></section></div>
+<section id="calView" class="card view"><div class="calHead"><button type="button" id="calPrev" aria-label="Poprzedni miesiąc">‹</button><div class="calTitle" id="calTitle"></div><button type="button" id="calNext" aria-label="Następny miesiąc">›</button></div><label>Apartament</label><select id="calApt"><option value="">Wszystkie</option></select><div class="calGrid" id="calGrid"></div><div class="calList" id="calList"></div></section><div id="manageView" class="view"><section class="card dict"><h2>Podyktuj rezerwację</h2><div class="small" style="margin-bottom:8px">Dotknij pola, potem mikrofon na klawiaturze i mów swobodnie, np.: „Apartament 3, Jan Kowalski, telefon 500 100 200, od 20 grudnia 15:00 do 23 grudnia 11:00, 600 zł, zaliczka 200”. Rozumie też: „od jutra na 3 noce”, „od piątku do niedzieli”, „na weekend”, „po 200 zł za noc”, „przyjazd o 16, wyjazd o 10”, „2 osoby z psem”, „Booking”, „przelew”, „notatka …”.</div><textarea id="dictText" placeholder="Tu pojawi się podyktowany tekst"></textarea><div class="actions" style="margin-top:0"><button type="button" id="dictMic" class="warning" style="display:none">Mów</button><button type="button" id="dictFill" class="success">Wypełnij</button></div><div class="small" id="dictInfo" style="margin-top:8px"></div></section><section class="card"><h2>Nowa rezerwacja</h2><form id="form"><label>Apartament</label><select id="apartment" required></select><label>Imię i nazwisko</label><input id="guest" required><div class="grid2"><div><label>Telefon</label><input id="phone" type="tel"></div><div><label>E-mail</label><input id="email" type="email"></div></div><div class="period"><b>Rozpoczęcie</b><label>Data rozpoczęcia</label><input id="startDate" type="date" required><label>Godzina rozpoczęcia</label><input id="startTime" type="time" required></div><div class="period"><b>Zakończenie</b><label>Data zakończenia</label><input id="endDate" type="date" required><label>Godzina zakończenia</label><input id="endTime" type="time" required></div><div class="grid2"><div><label>Cena PLN</label><input id="price" type="number" min="0" required></div><div><label>Płatność</label><select id="payment"><option>Brak wpłaty</option><option>Zaliczka</option><option>Opłacone</option></select></div></div><label>Notatka</label><textarea id="note"></textarea><button type="submit">Zapisz rezerwację</button></form></section><section class="card"><h2>Rezerwacje</h2><div class="tabs"><button type="button" id="activeTab" class="active" onclick="setTab('active')">Aktywne</button><button type="button" id="historyTab" onclick="setTab('history')">Historia</button></div><input id="search" type="search" placeholder="Szukaj klienta"><div id="bookingList"></div></section></div>
 <section class="card"><h2>Finanse</h2><div class="stats"><div class="stat">Razem<b id="total">0 zł</b></div><div class="stat">Opłacone<b id="paid">0 zł</b></div><div class="stat">Do zapłaty<b id="due">0 zł</b></div><div class="stat">Do sprzątania<b id="dirty">0</b></div></div></section>
 </main><div id="toast" class="toast"></div>
 <script>
@@ -57,59 +57,145 @@ function renderCalList(){if(!calSel){$('calList').innerHTML='<div class="small">
 APTS.forEach(function(a){$('calApt').add(new Option(a,a))});$('calApt').onchange=renderCal;
 $('calPrev').onclick=function(){calM--;if(calM<0){calM=11;calY--}calSel=null;renderCal()};$('calNext').onclick=function(){calM++;if(calM>11){calM=0;calY++}calSel=null;renderCal()};
 $('calGrid').onclick=function(e){var c=e.target.closest('.calDay');if(!c||!c.dataset.d)return;calSel=new Date(calY,calM,+c.dataset.d);renderCal()};
-function parseDictation(txt,APTS,now){
-var t=' '+String(txt||'').replace(/\s+/g,' ').trim()+' ',L=t.toLowerCase(),r={},used=[];
-function mark(i,len){used.push([i,i+len])}
+/* ===== Dyktowanie rezerwacji: tekst mówiony -> pola formularza (działa w telefonie, bez internetu) ===== */
+var DYK=(function(){
+var LIT='a-ząćęłńóśźż';
+// --- liczebniki słowne -> cyfry ---
+var CARD={'zero':0,'jeden':1,'jedna':1,'jedno':1,'jedną':1,'dwa':2,'dwie':2,'dwóch':2,'dwoje':2,'trzy':3,'trzech':3,'troje':3,'cztery':4,'czterech':4,'czworo':4,'pięć':5,'pięciu':5,'sześć':6,'sześciu':6,'siedem':7,'siedmiu':7,'osiem':8,'ośmiu':8,'dziewięć':9,'dziewięciu':9,'dziesięć':10,'dziesięciu':10,'jedenaście':11,'dwanaście':12,'trzynaście':13,'czternaście':14,'piętnaście':15,'szesnaście':16,'siedemnaście':17,'osiemnaście':18,'dziewiętnaście':19,'dwadzieścia':20,'trzydzieści':30,'czterdzieści':40,'pięćdziesiąt':50,'sześćdziesiąt':60,'siedemdziesiąt':70,'osiemdziesiąt':80,'dziewięćdziesiąt':90,'sto':100,'dwieście':200,'trzysta':300,'czterysta':400,'pięćset':500,'sześćset':600,'siedemset':700,'osiemset':800,'dziewięćset':900,'tysiąc':1000,'tysiące':1000,'tysięcy':1000,'tysiąca':1000};
+var ORDS=[['pierwsz',1],['drugi',2],['drug',2],['trzeci',3],['czwart',4],['piąt',5],['szóst',6],['siódm',7],['ósm',8],['dziewiąt',9],['dziesiąt',10],['jedenast',11],['dwunast',12],['trzynast',13],['czternast',14],['piętnast',15],['szesnast',16],['siedemnast',17],['osiemnast',18],['dziewiętnast',19],['dwudziest',20],['trzydziest',30]];
+function wordVal(w){if(CARD.hasOwnProperty(w))return CARD[w];for(var i=0;i<ORDS.length;i++){var s=ORDS[i][0];if(w.indexOf(s)===0&&/^(ego|ej|y|ym|a|i|go|emu|ą|e|m)?$/.test(w.slice(s.length)))return ORDS[i][1]}return null}
+function place(v){return v>=1000?1000:v>=100?100:v>=10?10:1}
+function numWords(L){
+ L=L.replace(/półtora tysiąca/g,'1500').replace(/półtorej godziny/g,'');
+ var tk=L.split(/(\s+)/),out=[],cur=null,last=null;
+ function flush(){if(cur!==null){out.push(String(cur));cur=null;last=null}}
+ for(var i=0;i<tk.length;i++){var w=tk[i];if(/^\s+$/.test(w)){if(cur===null)out.push(w);continue}
+  var m=w.match(new RegExp('^(['+LIT+']+)([,.;:!?]*)$')),v=m?wordVal(m[1]):null;
+  if(v!==null){if(v===1000){cur=(cur||1)*1000;last=1000}else if(cur!==null&&v<place(last)&&(last!==1000||true)){cur+=v;last=v}else{flush();if(out.length&&!/\s$/.test(out[out.length-1]))out.push(' ');cur=v;last=v}
+   if(m[2]){flush();out.push(m[2])}continue}
+  flush();if(out.length&&!/\s$/.test(out[out.length-1]))out.push(' ');out.push(w)}
+ flush();return out.join('').replace(/\s+/g,' ')}
+// --- miesiące, dni tygodnia ---
+var MON='stycznia|styczeń|styczniu|lutego|luty|lutym|marca|marzec|marcu|kwietnia|kwiecień|kwietniu|maja|maj|maju|czerwca|czerwiec|czerwcu|lipca|lipiec|lipcu|sierpnia|sierpień|sierpniu|września|wrzesień|wrześniu|października|październik|październiku|listopada|listopad|listopadzie|grudnia|grudzień|grudniu';
+var MS=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];function MI(w){return MS.indexOf(w.slice(0,3))}
+var DOW=[['niedziel',0],['poniedział',1],['wtor',2],['środ',3],['czwart',4],['piąt',5],['sobot',6]];
+var STOPW='od|do|tel|telefon|telefonu|komórka|komórki|numer|nr|apartament|apartamencie|pokój|pokoju|mieszkanie|lokal|na|za|cena|kwota|koszt|zł|złotych|pln|zaliczka|zadatek|opłacone|zapłacone|godz|godzina|godzinie|o|e-mail|email|mail|przyjazd|wyjazd|przyjeżdża|wyjeżdża|zameldowanie|wymeldowanie|dziś|dzisiaj|jutro|jutra|pojutrze|weekend|noc|noce|nocy|doba|doby|dni|osoby|osób|osoba|z|ze|i|oraz|płatność|brak|wpłaty|gość|gości|klient|klientka|pan|pani|państwo|notatka|uwagi|uwaga|termin|rezerwacja|rezerwuje|rezerwację|dla|przez|w|we|tydzień|booking|airbnb|nocowanie|przelew|gotówka|blik|dorosłych|dzieci|dziecko|razem|tak|jest|będzie|a';
+function isStop(w){return new RegExp('^('+STOPW+'|'+MON+')$','i').test(w)||/^(poniedział|wtor|środ|czwart|piąt|sobot|niedziel)/i.test(w)||/\d/.test(w)}
 function p2(n){return String(n).padStart(2,'0')}
 function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
-var NUM={'jeden':1,'jedynka':1,'dwa':2,'dwójka':2,'trzy':3,'trójka':3,'cztery':4,'czwórka':4,'pięć':5,'piątka':5,'sześć':6,'szóstka':6,'siedem':7,'siódemka':7};
-// apartament
-var m=L.match(/apartament\w*\s+(nr\.?\s*|numer\s+)?(\d{1,2}|jeden|jedynka|dwa|dwójka|trzy|trójka|cztery|czwórka|pięć|piątka|sześć|szóstka|siedem|siódemka)(\s*a\b)?/);
-if(m){var n=NUM[m[2]]||+m[2],k='Apartament '+n+(m[3]?'a':'');if(APTS.indexOf(k)>=0)r.apartment=k;mark(m.index,m[0].length)}
-// e-mail
-m=t.match(/[\w.+-]+@[\w-]+\.[\w.]+/);if(m){r.email=m[0].replace(/\.$/,'');mark(m.index,m[0].length)}
-// telefon
-m=L.match(/(tel\w*|numer telefonu|nr tel\w*)[\s.:]*((?:\+?48[\s-]?)?(?:\d[\s-]?){9})/)||L.match(/(\s)((?:\+48[\s-]?)?\d{3}[\s-]?\d{3}[\s-]?\d{3})(?!\d)/);
-if(m){r.phone=m[2].replace(/[^\d+]/g,'');mark(m.index,m[0].length)}
-// cena
-m=L.match(/(\d[\d\s]*(?:[.,]\d+)?)\s*(zł|złotych|złote|zl|pln)/);if(m){r.price=String(Math.round(parseFloat(m[1].replace(/\s/g,'').replace(',','.'))));mark(m.index,m[0].length)}
-// płatność
-if(/brak wpłat|nie ?zapłac|nie ?opłac|bez wpłat/.test(L))r.payment='Brak wpłaty';else if(/zaliczk/.test(L))r.payment='Zaliczka';else if(/opłacon|zapłacon|zapłacił/.test(L))r.payment='Opłacone';
-// daty
-var MS=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'],MI=function(w){return MS.indexOf(w==='pazdziernika'?'paź':w.slice(0,3))},dates=[],re=/(\d{1,2})\s+(stycznia|styczeń|stycz|lutego|luty|marca|marzec|kwietnia|kwiecień|maja|maj|czerwca|czerwiec|lipca|lipiec|sierpnia|sierpień|września|wrzesień|października|październik|pazdziernika|listopada|listopad|grudnia|grudzień)(?![a-ząćęłńóśźż])(?:\s+(20\d{2}))?/g,x;
-while(x=re.exec(L)){if(used.some(function(u){return x.index>=u[0]&&x.index<u[1]}))continue;var mi=MI(x[2]);dates.push({i:x.index,d:+x[1],m:mi,y:x[3]?+x[3]:null});mark(x.index,x[0].length)}
-re=/(?:^|\s)(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?(?=[\s,.]|$)/g;
-while(x=re.exec(L)){if(+x[2]>=1&&+x[2]<=12&&x[2]!=='00'&&!/godz\w*\s*$|\so\s*$/.test(L.slice(0,x.index+1))){dates.push({i:x.index,d:+x[1],m:+x[2]-1,y:x[3]?(+x[3]<100?2000+ +x[3]:+x[3]):null});mark(x.index,x[0].length)}}
-dates.sort(function(a,b){return a.i-b.i});
-// "od 20 do 23 grudnia"
-m=L.match(/od\s+(\d{1,2})\s+do\s+(\d{1,2})\s+(stycznia|styczeń|stycz|lutego|luty|marca|marzec|kwietnia|kwiecień|maja|maj|czerwca|czerwiec|lipca|lipiec|sierpnia|sierpień|września|wrzesień|października|październik|pazdziernika|listopada|listopad|grudnia|grudzień)(?![a-ząćęłńóśźż])/);
-if(m&&dates.length<2){var mm=MI(m[3]);dates=[{i:m.index,d:+m[1],m:mm,y:dates[0]&&dates[0].y},{i:m.index+1,d:+m[2],m:mm,y:dates[0]&&dates[0].y}];mark(m.index,m[0].length)}
-var today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-function mk(o){var y=o.y||now.getFullYear(),d=new Date(y,o.m,o.d);if(!o.y&&d<new Date(today.getFullYear(),today.getMonth()-2,today.getDate()))d=new Date(y+1,o.m,o.d);return d.getMonth()===o.m?d:null}
-var s=null,e=null;
-if(/pojutrze/.test(L))s=new Date(today.getFullYear(),today.getMonth(),today.getDate()+2);else if(/jutr/.test(L))s=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);else if(/dzisiaj|dziś|od dzisiaj/.test(L))s=today;
-if(dates[0]){if(s)e=mk(dates[0]);else{s=mk(dates[0]);if(dates[1])e=mk(dates[1])}}
-if(s&&e&&e<s)e=new Date(e.getFullYear()+1,e.getMonth(),e.getDate());
-m=L.match(/na\s+(\d{1,2}|jedną|jedna|dwie|trzy|cztery|pięć|sześć|siedem)\s+(noc|dob|dni|dzie)/);
-if(m&&s&&!e){var nn={'jedną':1,'jedna':1,'dwie':2,'trzy':3,'cztery':4,'pięć':5,'sześć':6,'siedem':7}[m[1]]||+m[1];e=new Date(s.getFullYear(),s.getMonth(),s.getDate()+nn);mark(m.index,m[0].length)}
-if(s)r.startDate=iso(s);if(e)r.endDate=iso(e);
-// godziny
-var times=[];re=/(\d{1,2})[:.](\d{2})(?!\d)/g;
-while(x=re.exec(L)){var inUsed=used.some(function(u){return x.index>=u[0]&&x.index<u[1]});if(!inUsed&&+x[1]<24&&+x[2]<60){times.push(p2(x[1])+':'+x[2]);mark(x.index,x[0].length)}}
-re=/(?:godz\w*|o)\s+(\d{1,2})(?![\d:.])/g;
-while(x=re.exec(L)){if(+x[1]<24&&!used.some(function(u){return x.index+x[0].length-1>=u[0]&&x.index<u[1]})){times.push({i:x.index,v:p2(x[1])+':00'});mark(x.index,x[0].length)}}
-times=times.map(function(v){return typeof v==='string'?v:v.v});
-if(times[0])r.startTime=times[0];if(times[1])r.endTime=times[1];
-// gość
-var g=null;m=t.match(/(?:gość|gośc|klient\w*|pan|pani|nazwisko|na nazwisko|dla)\s*:?\s+([A-ZĄĆĘŁŃÓŚŹŻa-ząćęłńóśźż-]+(?:\s+[A-ZĄĆĘŁŃÓŚŹŻa-ząćęłńóśźż-]+)?)/i);
-var STOP=/^(od|do|tel\w*|telefon|apartament\w*|na|za|cena|zaliczka|opłacone|godz\w*|e-?mail|mail|nr|numer)$/i;
-function clean(w){return w.split(' ').filter(function(z){return z&&!STOP.test(z)}).slice(0,3).join(' ')}
-if(m)g=clean(m[1]);
-if(!g){t.split(/[,;\n]/).some(function(seg){seg=seg.trim();if(!seg||/\d/.test(seg)||/apartament|zaliczk|opłac|zapłac|telefon|mail|noc|godz|brak/i.test(seg))return false;var c=clean(seg);if(c&&c.split(' ').length<=3){g=c;return true}return false})}
-if(!g){m=t.match(/([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż-]+)(?![A-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ])/g);if(m)m.some(function(c){if(!/apartament/i.test(c)&&!new RegExp('(^|\\s)(stycznia|styczeń|stycz|lutego|luty|marca|marzec|kwietnia|kwiecień|maja|maj|czerwca|czerwiec|lipca|lipiec|sierpnia|sierpień|września|wrzesień|października|październik|pazdziernika|listopada|listopad|grudnia|grudzień)($|\\s)','i').test(c)){g=c;return true}return false})}
-if(g)r.guest=g.replace(/(^|\s)(\S)/g,function(a,b,c){return b+c.toUpperCase()});
-m=t.match(/(?:notatka|uwagi|uwaga)\s*:?\s*(.+)$/i);if(m)r.note=m[1].trim();
-return r}
+function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
+
+function parse(txt,APTS,now){
+ var raw=String(txt||'').replace(/\s+/g,' ').trim(),r={},notes=[],used=[];
+ // e-mail mówiony: "jan kropka kowalski małpa gmail kropka com"
+ var em=raw.replace(/\s*(małpa|małpka|at)\s*/gi,'@').match(/[\w.+-]+(?:\s*(?:kropka|\.)\s*[\w+-]+)*@[\w-]+(?:\s*(?:kropka|\.)\s*[\w-]+)+/i);
+ if(em){r.email=em[0].replace(/\s*kropka\s*/gi,'.').replace(/\s+/g,'').toLowerCase();raw=raw.replace(/\S+\s*(małpa|małpka)\s*\S+(\s*kropka\s*\S+)*/i,' ').replace(em[0],' ')}
+ var L=' '+numWords(raw.toLowerCase())+' ',T=' '+numWords(raw)+' ';
+ function mark(i,n){used.push([i,i+n])}
+ function isUsed(i){return used.some(function(u){return i>=u[0]&&i<u[1]})}
+ var today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),m,x,re;
+ // --- apartament ---
+ m=L.match(/(?:apartament\w*|apart\.?|ap\.?|pokój|pokoju|pokoik\w*|mieszkani\w*|lokal\w*|numer|nr)\s+(?:nr\.?\s*|numer\s+)?(\d{1,2})\s*(a\b|-a\b)?/)||L.match(/\s(\d{1,2})\s*(a)\s/);
+ if(m){var k='Apartament '+(+m[1])+(m[2]?'a':'');if(APTS.indexOf(k)>=0){r.apartment=k;mark(m.index,m[0].length)}}
+ if(!r.apartment){m=L.match(/\s(a)\s*(\d)\s/);if(m&&APTS.indexOf('Apartament '+m[2]+'a')>=0){r.apartment='Apartament '+m[2]+'a';mark(m.index,m[0].length)}}
+ // --- telefon ---
+ m=L.match(/(?:tel\w*|komór\w*|numer telefonu|nr tel\w*|numer|kontakt)[\s.:]*((?:\+?48[\s-]?)?(?:\d[\s-]?){9})(?!\d)/)||L.match(/\s((?:\+48[\s-]?)?\d{3}[\s-]?\d{3}[\s-]?\d{3})(?![\d:.])/)||L.match(/\s((?:\+48[\s-]?)?\d{2,3}[\s-]\d{2,3}[\s-]\d{2,3}[\s-]?\d{0,3})(?![\d:.])/);
+ if(m){var ph=m[1].replace(/[^\d+]/g,'');if(ph.replace('+48','').length===9){r.phone=ph;mark(m.index,m[0].length)}}
+ // --- dodatki do notatki ---
+ m=L.match(/(\d{1,2})\s*(osob\w*|osób|gości|dorosł\w*)/);if(m){notes.push(m[1]+' os.');mark(m.index,m[0].length)}
+ m=L.match(/(\d{1,2})\s*(dzieci|dzieckiem|dziecko)/);if(m){notes.push('dzieci: '+m[1]);mark(m.index,m[0].length)}
+ [['z psem|z psami|pies','z psem'],['z kotem|kot','z kotem'],['zwierz','ze zwierzęciem'],['z dzieckiem','z dzieckiem'],['z dziećmi','z dziećmi'],['łóżeczk','łóżeczko'],['faktur','faktura'],['parking|miejsce parkingowe','parking'],['późny przyjazd|późno przyjedzie|przyjazd w nocy','późny przyjazd'],['wcześniej przyjed|wcześniejszy przyjazd|wczesne zameldowanie','wcześniejszy przyjazd'],['późne wymeldowanie|późniejszy wyjazd','późne wymeldowanie'],['śniadani','śniadanie']].forEach(function(e){if(new RegExp(e[0]).test(L)&&notes.indexOf(e[1])<0)notes.push(e[1])});
+ [['booking','Booking'],['airbnb|air bnb','Airbnb'],['nocowanie','Nocowanie.pl'],['telefonicznie|przez telefon','telefonicznie'],['olx','OLX'],['facebook|fb','Facebook']].forEach(function(e){if(new RegExp('('+e[0]+')').test(L))notes.push('źródło: '+e[1])});
+ [['przelew','przelew'],['gotówk','gotówka'],['blik','BLIK'],['kart[aąy] ','karta']].forEach(function(e){if(new RegExp(e[0]).test(L))notes.push('płatność: '+e[1])});
+ // --- kwoty ---
+ L=L.replace(/(\d+(?:[.,]\d+)?)\s*(tys\.?|tysi\w*|k)(?=\s)/g,function(a,n){return String(Math.round(parseFloat(n.replace(',','.'))*1000))});
+ var deposit=null;
+ m=L.match(/(?:zaliczk\w*|zadat\w*|wpłacił\w*|wpłaciła|wpłata)\s*(?:w wysokości|wynosi|to|jest|:)?\s*(\d+(?:[.,]\d+)?)\s*(?:zł\w*|pln|zl)?/);
+ if(m&&/(bez|zero|0|nie ma|brak)\s*$/.test(L.slice(Math.max(0,m.index-8),m.index)))m=null;
+ if(m){deposit=Math.round(parseFloat(m[1].replace(',','.')));mark(m.index,m[0].length);notes.push('zaliczka '+deposit+' zł')}
+ var price=null,perNight=false;
+ re=/(?:(?:cena|kwota|koszt|razem|łącznie|za|po|płaci|zapłaci|płatne|wynosi)\s+(?:to\s+|wynosi\s+|całość\s+)?)?(\d+(?:[.,]\d+)?)\s*(zł\w*|pln|zl|złote)?(\s*(?:za|na)\s*(?:noc|dob\w*|dzień|nockę))?/g;
+ while(x=re.exec(L)){if(isUsed(x.index+x[0].length-1-(x[3]||'').length)||isUsed(x.index+(x[0].length-x[0].replace(/^\D+/,'').length)))continue;var hasKw=/^(cena|kwota|koszt|razem|łącznie|za|po|płaci|zapłaci|płatne|wynosi)/.test(x[0].trim());if(!x[2]&&!hasKw)continue;if(hasKw&&!x[2]&&/^za\s/.test(x[0].trim())&&new RegExp('^\\s*('+MON+'|dni|noc|tydz)').test(L.slice(x.index+x[0].length)))continue;
+  price=Math.round(parseFloat(x[1].replace(',','.')));perNight=!!x[3];mark(x.index,x[0].length);break}
+ // --- płatność ---
+ if(/brak wpłat|nie ?zapłac|nie ?opłac|bez wpłat|bez zaliczk|do zapłaty|płatn\w* na miejscu|zapłaci na miejscu|nic nie wpłac/.test(L))r.payment='Brak wpłaty';
+ else if(/opłacon|zapłacon|zapłacił\w* (całość|wszystko)|zapłacił|zapłaciła|całość wpłac|wpłacił\w* całość|uregulowan|zapłata całości/.test(L)&&!/zaliczk|zadat/.test(L))r.payment='Opłacone';
+ else if(deposit!==null||/zaliczk|zadat/.test(L))r.payment='Zaliczka';
+ else if(/opłacon|zapłacon/.test(L))r.payment='Opłacone';
+ // --- daty ---
+ var ev=[];// {i, d:Date, kind:'s'|'e'|null}
+ function kindAt(i){var b=L.slice(Math.max(0,i-22),i);if(/(przyjazd|przyjeżdża\w*|przyjedzie|zameldowan\w*|check.?in|początek|od|od dnia|start)\s*(dnia|w|we|o)?\s*$/.test(b))return 's';if(/(wyjazd|wyjeżdża\w*|wyjedzie|wymeldowan\w*|check.?out|koniec|do|do dnia|końca)\s*(dnia|w|we|o)?\s*$/.test(b))return 'e';return null}
+ function mk(d,mo,y){var yy=y||now.getFullYear(),dt=new Date(yy,mo,d);if(dt.getMonth()!==mo)return null;if(!y&&dt<addD(today,-60))dt=new Date(yy+1,mo,d);return dt}
+ // "od 20 do 23 grudnia", "20-23 grudnia", "20 do 23.12"
+ m=L.match(new RegExp('(?:^|\\s)(?:od\\s+)?(\\d{1,2})\\s*(?:do|-|–|—)\\s*(\\d{1,2})\\s+('+MON+')(?!['+LIT+'])(?:\\s+(20\\d{2}))?'));
+ if(m&&/(?:^|\s)(o|godz\w*|około|ok\.?)\s*$/.test(L.slice(Math.max(0,m.index-10),m.index+(m[0].search(/\d/)))))m=null;
+ if(m&&!isUsed(m.index+1)){var mo=MI(m[3]),y=m[4]?+m[4]:null,a=mk(+m[1],mo,y),b=mk(+m[2],mo,y);if(a&&b){if(b<a)a=new Date(a.getFullYear()-0,a.getMonth()-1,a.getDate());ev.push({i:m.index,d:a,kind:'s'},{i:m.index+1,d:b,kind:'e'});mark(m.index,m[0].length)}}
+ m=L.match(/(?:^|\s)(?:od\s+)?(\d{1,2})\s*(?:do|-|–)\s*(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?(?=[\s,]|$)/);
+ if(m&&!isUsed(m.index+1)&&+m[3]>=1&&+m[3]<=12){var y2=m[4]?(+m[4]<100?2000+ +m[4]:+m[4]):null,a2=mk(+m[1],+m[3]-1,y2),b2=mk(+m[2],+m[3]-1,y2);if(a2&&b2){ev.push({i:m.index,d:a2,kind:'s'},{i:m.index+1,d:b2,kind:'e'});mark(m.index,m[0].length)}}
+ re=new RegExp('(\\d{1,2})\\s+('+MON+')(?!['+LIT+'])(?:\\s+(20\\d{2}))?','g');
+ while(x=re.exec(L)){if(isUsed(x.index))continue;var d1=mk(+x[1],MI(x[2]),x[3]?+x[3]:null);if(d1){ev.push({i:x.index,d:d1,kind:kindAt(x.index)});mark(x.index,x[0].length)}}
+ re=/(?:^|\s)(20\d{2})-(\d{1,2})-(\d{1,2})(?=[\s,]|$)/g;
+ while(x=re.exec(L)){if(isUsed(x.index+1))continue;var d3=mk(+x[3],+x[2]-1,+x[1]);if(d3){ev.push({i:x.index,d:d3,kind:kindAt(x.index+1)});mark(x.index,x[0].length)}}
+ re=/(?:^|\s)(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?(?=[\s,]|$)/g;
+ while(x=re.exec(L)){if(isUsed(x.index+1))continue;var mo2=+x[2],pre=L.slice(Math.max(0,x.index-12),x.index+1);if(mo2<1||mo2>12||/^0+$/.test(x[2])||/(godz\w*|o|około|ok\.?)\s*$/.test(pre))continue;if(x[2].length===2&&+x[1]<=23&&(x[2]==='30'||x[2]==='15'||x[2]==='45'))continue;var d4=mk(+x[1],mo2-1,x[3]?(+x[3]<100?2000+ +x[3]:+x[3]):null);if(d4){ev.push({i:x.index+1,d:d4,kind:kindAt(x.index+1)});mark(x.index,x[0].length)}}
+ // słowa względne
+ [['pojutrze',2],['jutro',1],['jutra',1],['dzisiaj',0],['dziś',0],['dzisiejsz',0]].forEach(function(e){var j=L.search(new RegExp('\\s'+e[0]));if(j>=0&&!isUsed(j+1)&&!ev.some(function(v){return v.w===e[0]})){ev.push({i:j+1,d:addD(today,e[1]),kind:kindAt(j+1),w:e[0]});mark(j+1,e[0].length)}});
+ m=L.match(/za\s+(\d{1,2})\s+(dni|dzień)/);if(m){ev.push({i:m.index,d:addD(today,+m[1]),kind:'s'});mark(m.index,m[0].length)}
+ m=L.match(/za\s+tydzień/);if(m&&!/na\s+tydzień/.test(L.slice(m.index-3,m.index+12))){ev.push({i:m.index,d:addD(today,7),kind:'s'});mark(m.index,m[0].length)}
+ // dni tygodnia
+ re=/(?:w|we|od|do|na|przyjazd|wyjazd)?\s*(przyszł\w*\s+)?(poniedział\w*|wtor\w*|środ\w*|czwart\w*|piąt\w*|sobot\w*|niedziel\w*)/g;
+ while(x=re.exec(L)){var p=x.index+x[0].indexOf(x[2]);if(isUsed(p))continue;var wd=null;DOW.forEach(function(e){if(x[2].indexOf(e[0])===0)wd=e[1]});if(wd===null)continue;
+  var prev=ev.length?ev.slice().sort(function(a,b){return a.i-b.i}).filter(function(v){return v.i<p}).pop():null,base=prev?prev.d:today,diff=(wd-base.getDay()+7)%7;if(diff===0&&(prev||true))diff=prev?7:0;if(!prev&&diff===0&&kindAt(p)==='e')diff=7;var dd=addD(base,diff);if(x[1])dd=addD(dd,dd-today<7*864e5?7:0);ev.push({i:p,d:dd,kind:kindAt(p)});mark(p,x[2].length)}
+ ev.sort(function(a,b){return a.i-b.i});
+ var s=null,e=null;
+ ev.forEach(function(v){if(v.kind==='s'&&!s)s=v;else if(v.kind==='e'&&!e)e=v});
+ ev.forEach(function(v){if(v===s||v===e)return;if(!s)s=v;else if(!e)e=v});
+ if(s&&e&&e.i<s.i&&e.kind!=='e'){var tmp=s;s=e;e=tmp}
+ var sd=s&&s.d,ed=e&&e.d;
+ if(sd&&ed&&ed<sd){if(e.kind==='e'&&!/\d{4}/.test(L))ed=new Date(ed.getFullYear()+1,ed.getMonth(),ed.getDate());else{var t2=sd;sd=ed;ed=t2}}
+ // weekend
+ var nights=null;
+ if(/weekend/.test(L)&&!sd){var fr=addD(today,(5-today.getDay()+7)%7);if(/przyszł\w* weekend|następn\w* weekend/.test(L)&&fr-today<3*864e5)fr=addD(fr,7);sd=fr;if(!ed)ed=addD(fr,2)}
+ else if(/na weekend/.test(L)&&sd&&!ed)ed=addD(sd,2);
+ // długość pobytu
+ m=L.match(/na\s+(\d{1,2})?\s*(noc\w*|nock\w*|dob\w*|dni|dzień|tydzień|tygodnie|tygodni)/);
+ if(m){var n=m[1]?+m[1]:1;if(/tydz|tygod/.test(m[2]))n*=7;nights=n;if(sd&&!ed)ed=addD(sd,n);mark(m.index,m[0].length)}
+ if(sd)r.startDate=iso(sd);if(ed)r.endDate=iso(ed);
+ if(!nights&&sd&&ed)nights=Math.round((ed-sd)/864e5);
+ // --- godziny ---
+ var times=[];
+ L=L.replace(/w południe|w samo południe|o południu/g,' o 12:00 ').replace(/o północy|północ/g,' o 23:59 ');
+ re=/(?:o|godz\w*|około|ok\.?|na)?\s*(\d{1,2})[:.](\d{2})(?!\d)(?![.\/]\d)/g;
+ while(x=re.exec(L)){var q=x.index+x[0].search(/\d/);if(isUsed(q)||+x[1]>23||+x[2]>59)continue;times.push({i:q,v:p2(x[1])+':'+x[2]});mark(q,x[0].length)}
+ re=/(?:o|godz\w*|godzina|około|ok\.?|przed|po)\s+(\d{1,2})(?:\s+(\d{2}))?(?![\d:.])(?:\s*(rano|wieczorem|po południu))?/g;
+ while(x=re.exec(L)){var q2=x.index+x[0].search(/\d/);if(isUsed(q2)||+x[1]>23)continue;var hh=+x[1];if(x[3]&&x[3]!=='rano'&&hh<12)hh+=12;var mm2=x[2]&&+x[2]<60?x[2]:'00';times.push({i:q2,v:p2(hh)+':'+mm2});mark(x.index,x[0].length)}
+ times.sort(function(a,b){return a.i-b.i});
+ times.forEach(function(t){var b=L.slice(Math.max(0,t.i-30),t.i),kind=null;
+  var ks=Math.max(b.lastIndexOf('przyjazd'),b.lastIndexOf('przyjeżdża'),b.lastIndexOf('przyjedzie'),b.lastIndexOf('zameldow'),b.lastIndexOf('check'),b.lastIndexOf(' od ')),ke=Math.max(b.lastIndexOf('wyjazd'),b.lastIndexOf('wyjeżdża'),b.lastIndexOf('wyjedzie'),b.lastIndexOf('wymeldow'),b.lastIndexOf(' do '));
+  if(/check.?out/.test(b))ke=Math.max(ke,b.lastIndexOf('check'));
+  if(ks>ke&&ks>=0)kind='s';else if(ke>ks&&ke>=0)kind='e';
+  if(!kind){var aft=L.slice(t.i,t.i+22);if(/^\S+\s+(przyjazd|przyjeżdża|zameldow)/.test(aft))kind='s';else if(/^\S+\s+(wyjazd|wyjeżdża|wymeldow)/.test(aft))kind='e'}
+  if(!kind&&s&&e&&e.i-s.i>3&&t.i>e.i)kind='e';
+  if(!kind)kind=r.startTime?'e':'s';
+  if(kind==='s'&&!r.startTime)r.startTime=t.v;else if(kind==='e'&&!r.endTime)r.endTime=t.v;else if(!r.startTime)r.startTime=t.v;else if(!r.endTime)r.endTime=t.v});
+ // --- cena (po nocach) ---
+ if(price!==null){if(perNight&&nights){r.price=String(price*nights);notes.push(price+' zł/noc × '+nights)}else r.price=String(price)}
+ // --- gość ---
+ var NAME='[A-ZĄĆĘŁŃÓŚŹŻa-ząćęłńóśźż][A-ZĄĆĘŁŃÓŚŹŻa-ząćęłńóśźż\'-]*';
+ function takeName(str){var w=str.trim().split(/[\s,;]+/),o=[];for(var i=0;i<w.length&&o.length<3;i++){var z=w[i].replace(/[.,;:]+$/,'');if(!z)continue;if(isStop(z)||!new RegExp('^'+NAME+'$').test(z)){if(o.length)break;else continue}o.push(z)}return o.length?o.join(' '):null}
+ var g=null;
+ m=T.match(/(?:gość|gościa|klient\w*|pan|pani|panią|pana|państwo|nazwisko|na nazwisko|nazywa się|imię i nazwisko|rezerwuje|rezerwacja dla|zarezerwował\w*|dla)\s*:?\s+(.{2,60})/i);
+ if(m)g=takeName(m[1]);
+ if(!g){m=T.match(/(?:apartament\w*|pokój|pokoju|mieszkani\w*|lokal\w*)\s+(?:nr\.?\s*|numer\s+)?\d{1,2}\s*a?\b[,.]?\s+(.{2,60})/i);if(m){var cand=takeName(m[1]);if(cand&&cand.split(' ').length>=2)g=cand}}
+ if(!g){T.split(/[,;\n]/).some(function(seg){seg=seg.trim();if(!seg||/\d/.test(seg))return false;var c=takeName(seg);if(c&&c.split(' ').length<=3&&c.split(' ').length===seg.split(/\s+/).length){g=c;return true}return false})}
+ if(!g){m=T.match(/([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż'-]+)(?![A-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ])/g);if(m)m.some(function(c){if(!c.split(' ').some(isStop)){g=c;return true}return false})}
+ if(g)r.guest=g.split(' ').map(function(z){return z.charAt(0).toUpperCase()+z.slice(1)}).join(' ');
+ // --- notatka ---
+ m=raw.match(/(?:notatka|notatkę|uwagi|uwaga|dopisz|informacja|info)\s*:?\s*(.+)$/i);if(m)notes.unshift(m[1].trim());
+ if(notes.length){var nt=notes.filter(function(v,i,a){return a.indexOf(v)===i});r.note=nt.filter(function(v,i){return !nt.some(function(w,j){return j!==i&&w.length>v.length&&w.indexOf(v)>=0})}).join('; ')}
+ return r}
+return {parse:parse,numWords:numWords}})();
+function parseDictation(t,A,n){return DYK.parse(t,A,n)}
 
 $('dictFill').onclick=function(){var r=parseDictation($('dictText').value,APTS,new Date()),names={apartment:'apartament',guest:'gość',phone:'telefon',email:'e-mail',startDate:'data od',startTime:'godz. od',endDate:'data do',endTime:'godz. do',price:'cena',payment:'płatność',note:'notatka'},got=[],miss=[];document.querySelectorAll('.filled').forEach(function(e){e.classList.remove('filled')});
 if(!r.startTime&&r.startDate)r.startTime='15:00';if(!r.endTime&&r.endDate)r.endTime='11:00';
