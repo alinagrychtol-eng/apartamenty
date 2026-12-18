@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klucze">
+<meta name="theme-color" content="#0d2a4f">
+<title>Klucze – Apartamenty Hetmańska</title>
+<style>
+:root{--bg:#0d2a4f;--card:#fff;--txt:#14213d;--muted:#6b7280;--gold:#e8c26a;--ok:#1f9d55;--warn:#e07b00;--red:#d64545}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#0d2a4f,#16467f);color:#fff;min-height:100vh;padding:env(safe-area-inset-top) 0 40px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px}
+h1{margin:0;font-size:30px;letter-spacing:.5px}h1 small{display:block;font-size:15px;color:var(--gold);font-weight:600;letter-spacing:3px}
+#clock{font-size:34px;font-weight:700;text-align:right}#date{font-size:16px;color:#cfe0ff;text-align:right}
+main{padding:0 20px;max-width:1100px;margin:0 auto}
+h2{font-size:22px;margin:26px 4px 12px;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.c{background:var(--card);color:var(--txt);border-radius:22px;padding:20px 22px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px}
+.apt{font-size:34px;font-weight:800;color:#0d2a4f}
+.guest{font-size:22px;font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:var(--muted)}
+.price{font-size:26px;font-weight:800;color:var(--txt)}
+.pay{font-size:15px;padding:4px 10px;border-radius:99px;background:#eef2f7;color:#334}
+.pay.ok{background:#e3f6ea;color:#16703c}.pay.zal{background:#fff1dd;color:#8a4b00}.pay.no{background:#fde8e8;color:#9b1c1c}
+button{font:inherit;border:0;border-radius:16px;padding:18px;font-size:22px;font-weight:700;cursor:pointer;width:100%}
+.give{background:linear-gradient(135deg,#2bb06a,#1a7f47);color:#fff}
+.ret{background:linear-gradient(135deg,#f39a2b,#d26a00);color:#fff}
+.done{background:#eef7f1;color:#16703c;font-size:18px;display:flex;justify-content:space-between;align-items:center;border-radius:16px;padding:14px 16px;font-weight:700}
+.done a{color:#9b1c1c;font-size:15px;text-decoration:underline;cursor:pointer;font-weight:600}
+.empty{color:#cfe0ff;font-size:18px;padding:8px 6px}
+.box{max-width:520px;margin:40px auto;background:#fff;color:var(--txt);border-radius:22px;padding:26px}
+.box h3{margin:0 0 12px;font-size:24px}.box p{color:var(--muted);font-size:16px}
+input,textarea{width:100%;font:inherit;font-size:18px;padding:14px;border:1px solid #cfd6e0;border-radius:12px;margin:6px 0 12px}
+textarea{min-height:120px;font-size:13px}
+.err{color:var(--red);font-size:16px;min-height:20px}
+#toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#111c;color:#fff;padding:14px 22px;border-radius:14px;font-size:18px;display:none;z-index:9}
+.st{font-size:14px;color:#cfe0ff;padding:0 24px}
+.out{background:none;color:#cfe0ff;font-size:14px;width:auto;padding:6px 10px;text-decoration:underline}
+</style>
+</head>
+<body>
+<header><h1><small>APARTAMENTY HETMAŃSKA</small>🔑 Klucze</h1><div><div id="clock"></div><div id="date"></div></div></header>
+<div class="st" id="st"></div>
+<main id="app"></main>
+<div id="toast"></div>
+<script>
+var FBV='10.12.2',CFG_KEY='kluczeCfg',fbDb=null,fbUser=null,BK=[],KEYS={},unsub=[],cfg=null;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},2600)}
+function p2(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function hm(ts){var d=new Date(ts);return p2(d.getHours())+':'+p2(d.getMinutes())}
+function money(v){var n=+v||0;return n.toLocaleString('pl-PL')+' zł'}
+function key(b){return [b.apartment,b.startDate,String(b.guest||'').trim()].join('|')}
+function short(a){return String(a||'').replace('Apartament ','Ap. ')}
+function tick(){var d=new Date();$('clock').textContent=p2(d.getHours())+':'+p2(d.getMinutes());$('date').textContent=d.toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long'})}
+setInterval(tick,10000);tick();
+function loadJs(u){return new Promise(function(ok,no){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){no('Nie mogę wczytać '+u)};document.head.appendChild(s)})}
+function fbLoad(){if(window.firebase&&firebase.firestore)return Promise.resolve();var b='https://www.gstatic.com/firebasejs/'+FBV+'/';return loadJs(b+'firebase-app-compat.js').then(function(){return loadJs(b+'firebase-auth-compat.js')}).then(function(){return loadJs(b+'firebase-firestore-compat.js')})}
+function plErr(e){var c=(e&&e.code)||'';return {'auth/invalid-credential':'Zły e-mail albo hasło.','auth/invalid-login-credentials':'Zły e-mail albo hasło.','auth/wrong-password':'Złe hasło.','auth/user-not-found':'Nie ma takiego konta.','auth/network-request-failed':'Brak internetu.','auth/too-many-requests':'Za dużo prób – poczekaj chwilę.','permission-denied':'Firebase nie pozwala – sprawdź reguły bazy.'}[c]||(e&&e.message)||String(e)}
+// konfiguracja przychodzi w linku od Aliny: klucze.html#k=...
+function readCfg(){var h=location.hash.match(/k=([^&]+)/);if(h){try{var c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h[1])))));localStorage.setItem(CFG_KEY,JSON.stringify(c));history.replaceState(null,'',location.pathname)}catch(e){}}try{return JSON.parse(localStorage.getItem(CFG_KEY)||'null')}catch(e){return null}}
+function screenNoCfg(){$('app').innerHTML='<div class="box"><h3>Brak połączenia</h3><p>Otwórz na tym tablecie link z aplikacji Aliny: Ustawienia → Klucze w sklepie → „Link dla tabletu”.</p></div>'}
+function screenLogin(msg){$('app').innerHTML='<div class="box"><h3>Logowanie</h3><p>Alina wpisuje tu raz swój e-mail i hasło z aplikacji. Tablet zapamięta logowanie.</p><input id="em" type="email" placeholder="e-mail" autocomplete="username"><input id="pw" type="password" placeholder="hasło" autocomplete="current-password"><div class="err" id="er">'+esc(msg||'')+'</div><button class="give" id="lg">Zaloguj</button></div>';
+ $('lg').onclick=function(){$('er').textContent='';firebase.auth().signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(function(e){$('er').textContent=plErr(e)})}}
+function col(){return fbDb.collection('users').doc(fbUser.uid).collection('data')}
+function start(){unsub.forEach(function(u){u()});unsub=[];$('st').textContent='⏳ Łączę…';
+ unsub.push(col().doc('shortTermBookings').onSnapshot(function(d){try{BK=JSON.parse((d.data()||{}).v||'[]')}catch(e){BK=[]}$('st').textContent='✅ Połączono';render()},function(e){$('st').textContent='❌ '+plErr(e)}));
+ unsub.push(col().doc('shortTermKeys').onSnapshot(function(d){try{KEYS=JSON.parse((d.data()||{}).v||'{}')}catch(e){KEYS={}}render()}))}
+function card(b,kind){var k=KEYS[key(b)]||{},p=b.payment||'Brak wpłaty',pc=p==='Opłacone'?'ok':p==='Zaliczka'?'zal':'no',h='<div class="c"><div class="apt">'+esc(short(b.apartment))+'</div><div class="guest">'+esc(b.guest||'?')+'</div><div class="row"><span class="price">'+money(b.price)+'</span><span class="pay '+pc+'">'+esc(p)+'</span></div><div class="row"><span>'+(kind==='in'?'przyjazd '+esc(b.startTime||''):'wyjazd '+esc(b.endTime||''))+'</span><span>'+esc(fdm(b.startDate))+' – '+esc(fdm(b.endDate))+'</span></div>';
+ var enc=encodeURIComponent(key(b));
+ if(kind==='in'||kind==='stay'){h+=k.g?'<div class="done"><span>✅ Klucze wydane '+hm(k.g)+'</span><a onclick="undo(\''+enc+'\',\'g\')">cofnij</a></div>':'<button class="give" onclick="mark(\''+enc+'\',\'g\')">🔑 Wydano klucze</button>'}
+ var t0=ymd(new Date());if(kind==='out'||kind==='stay'||(kind==='in'&&b.endDate===t0&&k.g)){if(kind==='stay'&&!k.g){}else h+=k.r?'<div class="done"><span>✅ Klucze oddane '+hm(k.r)+'</span><a onclick="undo(\''+enc+'\',\'r\')">cofnij</a></div>':'<button class="ret" onclick="mark(\''+enc+'\',\'r\')">↩️ Oddano klucze</button>'}
+ return h+'</div>'}
+function fdm(s){if(!s)return'';var p=s.split('-');return (+p[2])+'.'+p[1]}
+function render(){if(!fbUser)return;var t=ymd(new Date()),ins=[],outs=[],stay=[];BK.forEach(function(b){if(!b||!b.startDate)return;if(b.startDate===t)ins.push(b);else if(b.endDate===t)outs.push(b);else if(b.startDate<t&&b.endDate>t)stay.push(b)});
+ var srt=function(a,b){return String(a.apartment).localeCompare(String(b.apartment),'pl',{numeric:true})};ins.sort(srt);outs.sort(srt);stay.sort(srt);
+ $('app').innerHTML='<h2>Dziś przyjeżdżają ('+ins.length+')</h2>'+(ins.length?'<div class="grid">'+ins.map(function(b){return card(b,'in')}).join('')+'</div>':'<div class="empty">Brak przyjazdów dziś.</div>')+
+  '<h2>Dziś wyjeżdżają ('+outs.length+')</h2>'+(outs.length?'<div class="grid">'+outs.map(function(b){return card(b,'out')}).join('')+'</div>':'<div class="empty">Brak wyjazdów dziś.</div>')+
+  '<h2>Teraz mieszkają ('+stay.length+')</h2>'+(stay.length?'<div class="grid">'+stay.map(function(b){return card(b,'stay')}).join('')+'</div>':'<div class="empty">Nikt.</div>')+
+  '<div style="text-align:center;margin-top:30px"><button class="out" onclick="logout()">Wyloguj tablet</button></div>'}
+function ntfy(txt){if(!cfg||!cfg.topic)return;try{fetch('https://ntfy.sh/'+encodeURIComponent(cfg.topic),{method:'POST',body:txt,headers:{'Title':'Klucze','Tags':'key'}}).catch(function(){})}catch(e){}}
+function save(k,f,val){var ref=col().doc('shortTermKeys');return fbDb.runTransaction(function(tx){return tx.get(ref).then(function(d){var m={};try{m=JSON.parse((d.data()||{}).v||'{}')}catch(e){}var o=m[k]||{};if(val==null)delete o[f];else o[f]=val;m[k]=o;tx.set(ref,{v:JSON.stringify(m),t:Date.now(),dev:'tablet'})})})}
+window.mark=function(enc,f){var k=decodeURIComponent(enc),now=Date.now(),a=k.split('|');save(k,f,now).then(function(){var t=(f==='g'?'🔑 Klucze WYDANE':'↩️ Klucze ODDANE')+' – '+short(a[0])+' – '+hm(now);toast(t);ntfy(t)},function(e){toast('❌ '+plErr(e))})};
+window.undo=function(enc,f){if(!confirm('Cofnąć?'))return;var k=decodeURIComponent(enc),a=k.split('|');save(k,f,null).then(function(){var t='↩️ Cofnięto '+(f==='g'?'wydanie':'oddanie')+' kluczy – '+short(a[0]);toast(t);ntfy(t)})};
+window.logout=function(){if(confirm('Wylogować tablet?'))firebase.auth().signOut()};
+cfg=readCfg();
+if(!cfg||!cfg.fb)screenNoCfg();else fbLoad().then(function(){if(!firebase.apps.length)firebase.initializeApp(cfg.fb);fbDb=firebase.firestore();firebase.auth().onAuthStateChanged(function(u){fbUser=u;if(u)start();else{unsub.forEach(function(x){x()});unsub=[];$('st').textContent='';screenLogin()}})},function(e){$('app').innerHTML='<div class="box"><h3>Brak internetu</h3><p>'+esc(e)+'</p></div>'});
+setInterval(function(){if(fbUser)render()},60000);
+</script>
+</body>
+</html>
