@@ -46,6 +46,11 @@ textarea{min-height:120px;font-size:13px}
 .lateTxt{background:#fff0f3;color:#c8002f;font-weight:800;font-size:calc(19px*var(--s));border-radius:12px;padding:calc(8px*var(--s)) calc(12px*var(--s));text-align:center}
 .late{position:relative;overflow:visible!important;animation:lateGlow 1s ease-in-out infinite!important} .late::after{content:'';position:absolute;inset:-7px;border-radius:inherit;border:6px solid #ff1f3d;animation:lateBlink 1s steps(1,end) infinite;pointer-events:none;z-index:3} @keyframes lateBlink{0%{opacity:1}50%{opacity:.15}} @keyframes lateGlow{0%,100%{box-shadow:0 0 22px 6px rgba(255,31,61,.75)}50%{box-shadow:0 0 6px 1px rgba(255,31,61,.25)}}
 
+.stt{margin:calc(-20px*var(--s)) calc(-22px*var(--s)) calc(4px*var(--s));padding:calc(8px*var(--s)) calc(22px*var(--s));border-radius:calc(22px*var(--s)) calc(22px*var(--s)) 0 0;font-weight:800;font-size:calc(17px*var(--s));letter-spacing:.3px}
+.st-wait .stt{background:#e7eefb;color:#1f4e9c}.st-with .stt{background:#1f9d55;color:#fff}.st-back .stt{background:#d9dde3;color:#3b4250}
+.st-with{box-shadow:0 0 0 calc(3px*var(--s)) #1f9d55,0 8px 24px rgba(0,0,0,.25)}.st-back{opacity:.72}
+.mini{background:#fff;color:#b35a00;border:2px solid #f0a350;font-size:calc(17px*var(--s));padding:calc(10px*var(--s))}
+.undo{display:block;text-align:center;color:#9b1c1c;font-size:calc(15px*var(--s));text-decoration:underline;cursor:pointer;margin-top:calc(2px*var(--s))}
 /* efekty */
 @keyframes inUp{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
 .anim .c{animation:inUp .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
@@ -95,10 +100,15 @@ function col(){return fbDb.collection('users').doc(fbUser.uid).collection('data'
 function start(){unsub.forEach(function(u){u()});unsub=[];$('st').textContent='⏳ Łączę…';
  unsub.push(col().doc('shortTermBookings').onSnapshot(function(d){try{BK=JSON.parse((d.data()||{}).v||'[]')}catch(e){BK=[]}$('st').textContent='✅ Połączono';render()},function(e){$('st').textContent='❌ '+plErr(e)}));
  unsub.push(col().doc('shortTermKeys').onSnapshot(function(d){try{KEYS=JSON.parse((d.data()||{}).v||'{}')}catch(e){KEYS={}}render()}))}
-function card(b,kind){var k=KEYS[key(b)]||{},p=b.payment||'Brak wpłaty',pc=p==='Opłacone'?'ok':p==='Zaliczka'?'zal':'no',late=!k.r&&(kind==='out'||kind==='stay'&&k.g||kind==='in'&&b.endDate===ymd(new Date())&&k.g)&&new Date(b.endDate+'T'+(b.endTime||b.timeOut||'12:00'))<new Date(),h='<div class="c'+(late?' late':'')+'" data-k="'+encodeURIComponent(key(b))+'"><div class="apt">'+esc(short(b.apartment))+'</div><div class="guest">'+esc(b.guest||'?')+'</div><div class="row"><span class="price">'+money(b.price)+'</span><span class="pay '+pc+'">'+esc(p)+'</span></div><div class="row dt"><span>'+esc(fdm(b.startDate))+' – '+esc(fdm(b.endDate))+'</span></div><div class="row tm"><span'+(kind==='in'?' class="hi"':'')+'>przyjazd <b>'+esc(b.startTime||b.timeIn||'—')+'</b></span><span'+(kind!=='in'?' class="hi"':'')+'>wyjazd <b>'+esc(b.endTime||b.timeOut||'—')+'</b></span></div>'+(late?'<div class="lateTxt">⏰ Po terminie – klucze nie oddane!</div>':'');
- var enc=encodeURIComponent(key(b));
- if(kind==='in'||kind==='stay'){h+=k.g?'<div class="done"><span>✅ Klucze wydane '+hm(k.g)+'</span><a onclick="undo(\''+enc+'\',\'g\')">cofnij</a></div>':'<button class="give" onclick="mark(\''+enc+'\',\'g\')">🔑 Wydano klucze</button>'}
- var t0=ymd(new Date());if(kind==='out'||kind==='stay'||(kind==='in'&&b.endDate===t0&&k.g)){if(kind==='stay'&&!k.g){}else h+=k.r?'<div class="done"><span>✅ Klucze oddane '+hm(k.r)+'</span><a onclick="undo(\''+enc+'\',\'r\')">cofnij</a></div>':'<button class="ret" onclick="mark(\''+enc+'\',\'r\')">↩️ Oddano klucze</button>'}
+function card(b,kind){var k=KEYS[key(b)]||{},p=b.payment||'Brak wpłaty',pc=p==='Opłacone'?'ok':p==='Zaliczka'?'zal':'no',t0=ymd(new Date()),enc=encodeURIComponent(key(b)),
+ stt=k.r?'back':(k.g||kind==='stay'||kind==='out')?'with':'wait',
+ late=stt==='with'&&new Date(b.endDate+'T'+(b.endTime||b.timeOut||'12:00'))<new Date(),
+ h='<div class="c st-'+stt+(late?' late':'')+'" data-k="'+enc+'">'
+ +'<div class="stt">'+(stt==='wait'?'⏳ Czeka na klucze':stt==='with'?'🔑 Klucze u gościa'+(k.g?' od '+hm(k.g):''):'✅ Klucze oddane '+hm(k.r))+'</div>'
+ +'<div class="apt">'+esc(short(b.apartment))+'</div><div class="guest">'+esc(b.guest||'?')+'</div><div class="row"><span class="price">'+money(b.price)+'</span><span class="pay '+pc+'">'+esc(p)+'</span></div><div class="row dt"><span>'+esc(fdm(b.startDate))+' – '+esc(fdm(b.endDate))+'</span></div><div class="row tm"><span'+(kind==='in'?' class="hi"':'')+'>przyjazd <b>'+esc(b.startTime||b.timeIn||'—')+'</b></span><span'+(kind!=='in'?' class="hi"':'')+'>wyjazd <b>'+esc(b.endTime||b.timeOut||'—')+'</b></span></div>'+(late?'<div class="lateTxt">⏰ Po terminie – klucze nie oddane!</div>':'');
+ if(stt==='wait')h+='<button class="give" onclick="mark(\''+enc+'\',\'g\')">🔑 Wydaj klucze</button>';
+ else if(stt==='with'){if(kind==='out'||b.endDate<=t0)h+='<button class="ret" onclick="mark(\''+enc+'\',\'r\')">↩️ Przyjmij klucze</button>';else if(kind==='stay')h+='<button class="mini" onclick="mark(\''+enc+'\',\'r\')">↩️ Oddał wcześniej</button>'}
+ if(k.r)h+='<a class="undo" onclick="undo(\''+enc+'\',\'r\')">cofnij oddanie</a>';else if(k.g)h+='<a class="undo" onclick="undo(\''+enc+'\',\'g\')">cofnij wydanie</a>';
  return h+'</div>'}
 function fdm(s){if(!s)return'';var p=s.split('-');return (+p[2])+'.'+p[1]}
 function render(){if(!fbUser)return;var t=ymd(new Date()),ins=[],outs=[],stay=[];BK.forEach(function(b){if(!b||!b.startDate)return;var kk=KEYS[key(b)]||{};if(b.startDate===t)ins.push(b);else if(b.endDate===t||(b.endDate<t&&kk.g&&!kk.r&&!b.checkedOut))outs.push(b);else if(b.startDate<t&&b.endDate>t)stay.push(b)});
