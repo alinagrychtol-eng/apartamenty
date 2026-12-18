@@ -490,7 +490,7 @@ window.gemRec=function(){if(gmRec&&gmRec.state==='recording'){gmRec.stop();retur
   gmRec.onstop=function(){clearInterval(gmTimer);clearInterval(gmVad);st.getTracks().forEach(function(t){t.stop()});$('gmMic').classList.remove('on');if(gmCancel){gmCancel=false;return}SFX('heard');var blob=new Blob(gmChunks,{type:gmRec&&gmRec.mimeType||mt||'audio/mp4'});if(blob.size<1500){gemBusy('Za krótkie nagranie – spróbuj jeszcze raz.');return}
    gemBusy('✨ Gemini słucha nagrania…');var pt0=Date.now(),ptm=setInterval(function(){if(!window.earGemOn||!/^✨/.test($('earText').textContent)){clearInterval(ptm);return}$('earText').textContent='✨ Gemini słucha nagrania… '+Math.round((Date.now()-pt0)/1000)+' s'},1000);toWav(blob).then(function(w){return {m:'audio/wav',b:w}},function(){return blob.arrayBuffer().then(function(b){return {m:/webm/.test(blob.type)?'audio/webm':'audio/mp4',b:b}})}).then(function(o){return gemCall([{text:gemPrompt()},{inline_data:{mime_type:o.m,data:b64buf(o.b)}}],true)}).then(function(t){var r=gemFill(t);gemDone(r,true)},function(e){gemBusy('❌ '+(typeof e==='string'?e:'Nie udało się odczytać nagrania.'))})};
   gmRec.start();gmT0=Date.now();$('gmMic').classList.add('on');SFX('listen');gemBusy('🔴 Nagrywam… dotknij mikrofon, gdy skończysz');gmTimer=setInterval(function(){var s=Math.round((Date.now()-gmT0)/1000);$('gmHint').textContent='🔴 Nagrywam '+s+' s… dotknij mikrofon, gdy skończysz';if(window.earGemOn)$('earText').textContent='🔴 Słucham '+s+' s… gdy skończysz, dotknij „Zakończ i zapisz”';if(s>=90)gmRec.stop()},500);},function(){gemBusy('Brak zgody na mikrofon – włącz w Ustawieniach iPhone’a → Safari → Mikrofon.')})};
-window.sayStart=function(){SFX('open');if(gk())earGem();else talkStart()};
+window.sayStart=function(){SFX('open');earSay()};
 function sayTip(){var t=$('sayTip');if(t)t.textContent=gk()?'✨ Gemini – powiedz całą rezerwację jednym zdaniem':'zapytam Cię po kolei o wszystko'}
 /* ===== GRUPY USTAWIEŃ ===== */
 function setGroups(){var v=$('setView');if(!v||v.dataset.g)return;v.dataset.g=1;var secs=[].slice.call(v.querySelectorAll(':scope > section.card'));
@@ -750,7 +750,7 @@ function numWords(L){
 var MON='stycznia|styczeń|styczniu|lutego|luty|lutym|marca|marzec|marcu|kwietnia|kwiecień|kwietniu|maja|maj|maju|czerwca|czerwiec|czerwcu|lipca|lipiec|lipcu|sierpnia|sierpień|sierpniu|września|wrzesień|wrześniu|października|październik|październiku|listopada|listopad|listopadzie|grudnia|grudzień|grudniu';
 var MS=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];function MI(w){return MS.indexOf(w.slice(0,3))}
 var DOW=[['niedziel',0],['poniedział',1],['wtor',2],['środ',3],['czwart',4],['piąt',5],['sobot',6]];
-var STOPW='od|do|tel|telefon|telefonu|komórka|komórki|numer|nr|apartament|apartamencie|pokój|pokoju|mieszkanie|lokal|na|za|cena|kwota|koszt|zł|złotych|pln|zaliczka|zadatek|opłacone|zapłacone|godz|godzina|godzinie|o|e-mail|email|mail|przyjazd|wyjazd|przyjeżdża|wyjeżdża|zameldowanie|wymeldowanie|dziś|dzisiaj|jutro|jutra|pojutrze|weekend|noc|noce|nocy|doba|doby|dni|osoby|osób|osoba|z|ze|i|oraz|płatność|brak|wpłaty|gość|gości|klient|klientka|pan|pani|państwo|notatka|uwagi|uwaga|termin|rezerwacja|rezerwuje|rezerwację|dla|przez|w|we|tydzień|booking|airbnb|nocowanie|przelew|gotówka|blik|dorosłych|dzieci|dziecko|razem|tak|jest|będzie|a';
+var STOPW='od|do|tel|telefon|telefonu|komórka|komórki|numer|nr|apartament|apartamencie|pokój|pokoju|mieszkanie|lokal|na|za|cena|kwota|koszt|zł|złotych|pln|zaliczka|zadatek|opłacone|zapłacone|godz|godzina|godzinie|o|e-mail|email|mail|przyjazd|wyjazd|przyjeżdża|wyjeżdża|zameldowanie|wymeldowanie|dziś|dzisiaj|jutro|jutra|pojutrze|weekend|noc|noce|nocy|doba|doby|dni|osoby|osób|osoba|z|ze|i|oraz|płatność|brak|wpłaty|gość|gości|klient|klientka|pan|pani|pana|panią|panu|państwo|państwa|notatka|uwagi|uwaga|termin|rezerwacja|rezerwuje|rezerwację|dla|przez|w|we|tydzień|booking|airbnb|nocowanie|przelew|gotówka|blik|dorosłych|dzieci|dziecko|razem|tak|jest|będzie|a';
 function isStop(w){return new RegExp('^('+STOPW+'|'+MON+'|dnia|dzień|dniu|roku|rok|rano|wieczorem|wieczór|południe|popołudniu|godzin\\w*|godzinach|noc\\w*|termin\\w*|od dnia)$','i').test(w)||wordVal(w.toLowerCase())!==null||/^(sty|lut|mar|kwi|cze|lip|sie|wrz|paź|lis|gru)\\.?$/i.test(w)||/^(poniedział|wtor|środ|czwart|piąt|sobot|niedziel)/i.test(w)||/\d/.test(w)}
 function p2(n){return String(n).padStart(2,'0')}
 function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
@@ -758,6 +758,8 @@ function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
 
 function parse(txt,APTS,now){
  var raw=String(txt||'').replace(/\s+/g,' ').trim(),r={},notes=[],used=[];
+ var NK={'jedyn':1,'dwój':2,'trój':3,'czwór':4,'piąt':5,'szóst':6,'siódem':7};
+ raw=raw.replace(/(^|[\s,.;:])(?:w\s+|na\s+|do\s+)?(jedyn|dwój|trój|czwór|piąt|szóst|siódem)[kc](?:a|i|ę|ą|e|o)(?:\s+(a)(?=[\s,.;:]|$))?(?=[\s,.;:]|$)/gi,function(a,pre,k,aa){return pre+'apartament '+NK[k.toLowerCase()]+(aa?'a':'')});
  // e-mail mówiony: "jan kropka kowalski małpa gmail kropka com"
  var em=raw.replace(/\s*(małpa|małpka|at)\s*/gi,'@').match(/[\w.+-]+(?:\s*(?:kropka|\.)\s*[\w+-]+)*@[\w-]+(?:\s*(?:kropka|\.)\s*[\w-]+)+/i);
  if(em){r.email=em[0].replace(/\s*kropka\s*/gi,'.').replace(/\s+/g,'').toLowerCase();raw=raw.replace(/\S+\s*(małpa|małpka)\s*\S+(\s*kropka\s*\S+)*/i,' ').replace(em[0],' ')}
@@ -767,8 +769,8 @@ function parse(txt,APTS,now){
  var today=new Date(now.getFullYear(),now.getMonth(),now.getDate()),m,x,re;
  // --- apartament ---
  m=L.match(/(?:apartament\w*|apart\.?|ap\.?|pokój|pokoju|pokoik\w*|mieszkani\w*|lokal\w*|numer|nr)\s+(?:nr\.?\s*|numer\s+)?(\d{1,2})\s*(a\b|-a\b)?/)||L.match(/\s(\d{1,2})\s*(a)\s/);
- if(m){var k='Apartament '+(+m[1])+(m[2]?'a':'');if(APTS.indexOf(k)>=0){r.apartment=k;mark(m.index,m[0].length)}}
- if(!r.apartment){m=L.match(/\s(a)\s*(\d)\s/);if(m&&APTS.indexOf('Apartament '+m[2]+'a')>=0){r.apartment='Apartament '+m[2]+'a';mark(m.index,m[0].length)}}
+ var aptEnd=-1;if(m){var k='Apartament '+(+m[1])+(m[2]?'a':'');if(APTS.indexOf(k)>=0){r.apartment=k;mark(m.index,m[0].length);aptEnd=m.index+m[0].length}}
+ if(!r.apartment){m=L.match(/\s(a)\s*(\d)\s/);if(m&&APTS.indexOf('Apartament '+m[2]+'a')>=0){r.apartment='Apartament '+m[2]+'a';mark(m.index,m[0].length);aptEnd=m.index+m[0].length}}
  // --- telefon ---
  m=L.match(/(?:tel\w*|komór\w*|numer telefonu|nr tel\w*|numer|kontakt)[\s.:]*((?:\+?48[\s-]?)?(?:\d[\s-]?){9})(?!\d)/)||L.match(/\s((?:\+48[\s-]?)?\d{3}[\s-]?\d{3}[\s-]?\d{3})(?![\d:.])/)||L.match(/\s((?:\+48[\s-]?)?\d{2,3}[\s-]\d{2,3}[\s-]\d{2,3}[\s-]?\d{0,3})(?![\d:.])/);
  if(m){var ph=m[1].replace(/[^\d+]/g,'');if(ph.replace('+48','').length===9){r.phone=ph;mark(m.index,m[0].length)}}
@@ -831,7 +833,7 @@ function parse(txt,APTS,now){
  // długość pobytu
  m=L.match(/na\s+(\d{1,2})?\s*(noc\w*|nock\w*|dob\w*|dni|dzień|tydzień|tygodnie|tygodni)/);
  if(m){var n=m[1]?+m[1]:1;if(/tydz|tygod/.test(m[2]))n*=7;nights=n;if(sd&&!ed)ed=addD(sd,n);mark(m.index,m[0].length)}
- if(sd)r.startDate=iso(sd);if(ed)r.endDate=iso(ed);
+ if(sd)r.startDate=iso(sd);if(ed)r.endDate=iso(ed);var sdKeep=sd;
  if(!nights&&sd&&ed)nights=Math.round((ed-sd)/864e5);
  // --- godziny ---
  var times=[];
@@ -849,6 +851,7 @@ function parse(txt,APTS,now){
   if(!kind&&s&&e&&e.i-s.i>3&&t.i>e.i)kind='e';
   if(!kind)kind=r.startTime?'e':'s';
   if(kind==='s'&&!r.startTime)r.startTime=t.v;else if(kind==='e'&&!r.endTime)r.endTime=t.v;else if(!r.startTime)r.startTime=t.v;else if(!r.endTime)r.endTime=t.v});
+ if(sdKeep&&!r.endDate&&r.startTime&&r.endTime)r.endDate=iso(r.endTime>r.startTime?sdKeep:addD(sdKeep,1));
  // --- cena (po nocach) ---
  if(price!==null){if(perNight&&nights){r.price=String(price*nights);notes.push(price+' zł/noc × '+nights)}else r.price=String(price)}
  // --- gość ---
@@ -856,10 +859,16 @@ function parse(txt,APTS,now){
  function takeName(str){var w=str.trim().split(/[\s,;]+/),o=[];for(var i=0;i<w.length&&o.length<3;i++){var z=w[i].replace(/[.,;:]+$/,'');if(!z)continue;if(isStop(z)||!new RegExp('^'+NAME+'$').test(z)){if(o.length)break;else continue}o.push(z)}return o.length?o.join(' '):null}
  var g=null;
  m=T.match(/(?:gość|gościa|klient\w*|pan|pani|panią|pana|państwo|nazwisko|na nazwisko|nazywa się|imię i nazwisko|rezerwuje|rezerwacja dla|zarezerwował\w*|dla)\s*:?\s+(.{2,60})/i);
- if(m)g=takeName(m[1]);
+ var gKw='';if(m){g=takeName(m[1]);gKw=(m[0].slice(0,m[0].length-m[1].length)+' '+m[1].split(/\s+/)[0]).trim().toLowerCase()}
  if(!g){m=T.match(/(?:apartament\w*|pokój|pokoju|mieszkani\w*|lokal\w*)\s+(?:nr\.?\s*|numer\s+)?\d{1,2}\s*a?\b[,.]?\s+(.{2,60})/i);if(m){var cand=takeName(m[1]);if(cand&&(cand.split(' ').length>=2||/^[A-ZĄĆĘŁŃÓŚŹŻ]/.test(cand)))g=cand}}
+ if(!g&&aptEnd>=0){var c2=takeName(T.slice(aptEnd));if(c2&&/^[A-ZĄĆĘŁŃÓŚŹŻ]/.test(c2))g=c2}
  if(!g){T.split(/[,;\n]/).some(function(seg){seg=seg.trim();if(!seg||/\d/.test(seg))return false;var c=takeName(seg);if(c&&c.split(' ').length<=3&&c.split(' ').length===seg.split(/\s+/).length){g=c;return true}return false})}
  if(!g){m=T.match(/([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż'-]+)(?![A-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ])/g);if(m)m.some(function(c){if(!c.split(' ').some(isStop)){g=c;return true}return false})}
+ if(!g){var fw=T.trim().split(/[\s,;]+/);for(var q=0;q<Math.min(fw.length,4);q++){var z=fw[q].replace(/[.,;:]+$/,'');if(/^[A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]{2,}$/.test(z)&&!isStop(z)){g=takeName(fw.slice(q).join(' '));break}}}
+ if(g&&/(^|\s)dla(\s|$)/.test(gKw)){var fem=/pani|panią/.test(gKw),male=/pana|pan(\s|$)/.test(gKw),MM={'marka':'Marek','pawła':'Paweł','jacka':'Jacek','wojtka':'Wojtek','bartka':'Bartek','tomka':'Tomek','leszka':'Leszek','franka':'Franek','józka':'Józek','janka':'Janek','zbyszka':'Zbyszek','mietka':'Mietek','władka':'Władek','jurka':'Jurek','piotra':'Piotr','michała':'Michał'};
+  g=g.split(' ').map(function(w,ix){var l=w.toLowerCase();if(/(sk|ck|dzk)iego$/.test(l))return w.slice(0,-3);if(/(sk|ck|dzk)iej$/.test(l))return w.slice(0,-3)+'a';
+   if(fem){if(/ii$/.test(l))return w.slice(0,-1)+'a';if(/[bdfhklłmnprstwz]y$/.test(l))return w.slice(0,-1)+'a';return w}
+   if(male||!fem){if(MM[l])return MM[l];if(male&&/[bcdfghjklłmnprstwzż]a$/.test(l))return w.slice(0,-1);return w}return w}).join(' ')}
  if(g)r.guest=g.split(' ').map(function(z){return z.charAt(0).toUpperCase()+z.slice(1)}).join(' ');
  // --- notatka ---
  m=raw.match(/(?:notatka|notatkę|uwagi|uwaga|dopisz|informacja|info)\s*:?\s*(.+)$/i);if(m)notes.unshift(m[1].trim());
@@ -887,9 +896,22 @@ function open(){$('earDone').textContent='Zakończ i wypełnij';$('earDone').dis
 function kb(){mode='kb';try{rec&&rec.abort()}catch(x){}show('Słucham…');$('earText').textContent='Dotknij pola poniżej, potem mikrofon na klawiaturze i mów.';$('earText').classList.add('ph');var t=$('earInput');t.style.display='';t.value=fin.trim();setTimeout(function(){t.focus()},50)}
 function close(){var m=mode;mode='';try{rec&&rec.stop()}catch(x){}ov.classList.remove('show');ov.setAttribute('aria-hidden','true');return m}
 $('dictMic').onclick=open;
+window.earSay=function(){if(!SR){if(gk())earGem();else open();return}
+ window.earGemOn=true;mode='ssave';fin='';inter='';$('earInput').style.display='none';ov.classList.add('show');ov.classList.remove('off');ov.setAttribute('aria-hidden','false');show('Słucham…');txt();$('earDone').textContent='Zakończ i zapisz';$('earDone').disabled=false;
+ try{rec=new SR();rec.lang='pl-PL';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=function(e){inter='';for(var i=e.resultIndex;i<e.results.length;i++){var r=e.results[i];if(r.isFinal)fin+=r[0].transcript+' ';else inter+=r[0].transcript}txt()};
+  rec.onerror=function(e){if(mode!=='ssave')return;if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'||e.error==='language-not-supported'){mode='';try{rec.abort()}catch(x){}if(gk())earGem();else{window.earGemOn=false;kb()}}};
+  rec.onend=function(){if(mode==='ssave'&&ov.classList.contains('show')){try{rec.start()}catch(x){}}};
+  rec.start()}catch(x){mode='';if(gk())earGem();else{window.earGemOn=false;kb()}}};
+function earFill(v){$('dictText').value=v;try{dictExtra(v)}catch(x){}var r=parseDictation(v,APTS,new Date()),got=[];document.querySelectorAll('.filled,.missing').forEach(function(e){e.classList.remove('filled');e.classList.remove('missing')});
+ ['apartment','guest','phone','email','startDate','startTime','endDate','endTime','price','payment','note'].forEach(function(k){var el=$(k);if(!el||r[k]==null||r[k]==='')return;var val=String(r[k]);if(k==='phone')val=val.replace(/^\+?48(?=\d{9}$)/,'').replace(/(\d{3})(?=\d)/g,'$1 ');el.value=val;if(el.tagName==='SELECT'&&el.value!==val)return;el.classList.add('filled');got.push(k)});return {got:got}}
+function earLocal(v){var r=earFill(v),miss=['apartment','guest','startDate','endDate'].filter(function(k){return r.got.indexOf(k)<0});
+ if(!miss.length||!gk()){gemDone(r,true);return}
+ show('Zapisuję…');$('earText').textContent='✨ Uzupełniam z Gemini…';$('earText').classList.remove('ph');
+ gemCall([{text:gemPrompt()+'\n\nTEKST:\n'+v}],true).then(function(t){var g=gemFill(t);r.got.forEach(function(k){if(g.got.indexOf(k)<0)g.got.push(k)});gemDone(g,true)},function(){gemDone(r,true)})}
 window.earGem=function(){mode='gem';window.earGemOn=true;gmCancel=false;$('earInput').style.display='none';ov.classList.add('show');ov.classList.remove('off');ov.setAttribute('aria-hidden','false');show('Słucham…');$('earText').textContent='Mów teraz, np. „Trójka, pani Nowak, od 20 do 23 grudnia, 600 zł, telefon 500 100 200”. Potem dotknij „Zakończ i zapisz”.';$('earText').classList.add('ph');$('earDone').textContent='Zakończ i zapisz';$('earDone').disabled=false;setTimeout(gemRec,150)};
-$('earCancel').onclick=function(){if(mode==='gem'||window.earGemOn){window.earGemOn=false;mode='';gemClose();ov.classList.remove('show');ov.setAttribute('aria-hidden','true');$('earDone').textContent='Zakończ i wypełnij';return}close()};
-$('earDone').onclick=function(){if(mode==='gem'){if(gmRec&&gmRec.state==='recording'){this.disabled=true;show('Zapisuję…');gmRec.stop()}return}var m=mode,v=m==='kb'?$('earInput').value:(fin+' '+inter);ov.classList.add('off');close();v=v.replace(/\s+/g,' ').trim();if(!v){toast('Nic nie usłyszałem');return}$('dictText').value=v;$('dictFill').click()};
+$('earCancel').onclick=function(){if(mode==='ssave'){mode='';try{rec&&rec.abort()}catch(x){}}if(mode==='gem'||window.earGemOn){window.earGemOn=false;mode='';gemClose();ov.classList.remove('show');ov.setAttribute('aria-hidden','true');$('earDone').textContent='Zakończ i wypełnij';return}close()};
+$('earDone').onclick=function(){if(mode==='ssave'){var v=(fin+' '+inter).replace(/\s+/g,' ').trim();mode='';try{rec&&rec.stop()}catch(x){}if(!v){window.earGemOn=false;ov.classList.remove('show');ov.setAttribute('aria-hidden','true');toast('Nic nie usłyszałem – spróbuj jeszcze raz');return}this.disabled=true;show('Zapisuję…');earLocal(v);return}if(mode==='gem'){if(gmRec&&gmRec.state==='recording'){this.disabled=true;show('Zapisuję…');gmRec.stop()}return}var m=mode,v=m==='kb'?$('earInput').value:(fin+' '+inter);ov.classList.add('off');close();v=v.replace(/\s+/g,' ').trim();if(!v){toast('Nic nie usłyszałem');return}$('dictText').value=v;$('dictFill').click()};
 })();
 function endEdit(){editIdx=null;$('formTitle').textContent='Nowa rezerwacja';$('formSubmit').textContent='Zapisz rezerwację';$('editCancel').style.display='none';$('form').classList.remove('editing')}
 window.editItem=function(i){var b=bookings[i];if(!b)return;editIdx=i;var map={apartment:b.apartment,guest:b.guest,phone:b.phone,email:b.email,startDate:b.startDate||b.checkIn,startTime:b.startTime||b.timeIn||'12:00',endDate:b.endDate||b.checkOut,endTime:b.endTime||b.timeOut||'12:00',price:b.price,payment:b.payment||b.status||'Brak wpłaty',note:b.note,people:b.people,source:b.source};Object.keys(map).forEach(function(k){$(k).value=map[k]==null?'':map[k]});$('formTitle').textContent='Edycja rezerwacji – '+(b.guest||'');$('formSubmit').textContent='Zapisz zmiany';$('editCancel').style.display='';$('form').classList.add('editing');$('form').scrollIntoView({behavior:'smooth'})};
@@ -1124,7 +1146,7 @@ function renderCalInfo(){var n=upcoming(true).length,all=upcoming(false).length;
 $('calAll').onclick=function(){var l=upcoming(true);if(!l.length)l=upcoming(false);openIcs(l)};
 window.calOne=function(i){openIcs([bookings[i]])};
 renderCalInfo();
-gkInfo();sayTip();setGroups();sySet(syCfg()?'login':'off');fbInit();$('gkAuto').checked=gkAuto();$('fab').addEventListener('click',function(){if(gk()&&gkAuto()&&editIdx==null){setTimeout(function(){SFX('open');earGem()},250)}});(function(){var q='';try{q=new URLSearchParams(location.search).get('zap')||''}catch(e){}if(!q){var h=location.hash.match(/zap=([^&]*)/);if(h)q=decodeURIComponent(h[1])}if(q){try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(function(){zapOpen(q)},700)}})();$('regText').value=regText();$('regInMsg').checked=regInMsg();lkPadBuild();lkInfo();if(lkNeed())lkShow('unlock');
+gkInfo();sayTip();setGroups();sySet(syCfg()?'login':'off');fbInit();$('gkAuto').checked=gkAuto();$('fab').addEventListener('click',function(){if(gkAuto()&&editIdx==null){setTimeout(function(){SFX('open');earSay()},250)}});(function(){var q='';try{q=new URLSearchParams(location.search).get('zap')||''}catch(e){}if(!q){var h=location.hash.match(/zap=([^&]*)/);if(h)q=decodeURIComponent(h[1])}if(q){try{history.replaceState(null,'',location.pathname)}catch(e){}setTimeout(function(){zapOpen(q)},700)}})();$('regText').value=regText();$('regInMsg').checked=regInMsg();lkPadBuild();lkInfo();if(lkNeed())lkShow('unlock');
 function applyTheme(){var t='auto';try{t=localStorage.getItem('shortTermTheme')||'auto'}catch(e){}var dark=t==='dark'||(t==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark);var m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',dark?'#0E1520':'#0B4F8C');document.querySelectorAll('#themeSeg button').forEach(function(b){b.classList.toggle('active',b.dataset.t===t)})}
 document.querySelectorAll('#themeSeg button').forEach(function(b){b.onclick=function(){try{localStorage.setItem('shortTermTheme',b.dataset.t)}catch(e){}applyTheme()}});if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}applyTheme();
 function applySound(){var v='on';try{v=localStorage.getItem('shortTermSound')||'on'}catch(e){}document.querySelectorAll('#soundSeg button').forEach(function(b){b.classList.toggle('active',b.dataset.s===v)})}
@@ -1132,6 +1154,7 @@ document.querySelectorAll('#soundSeg button').forEach(function(b){b.onclick=func
 setInterval(autoCheckout,30000);document.addEventListener('visibilitychange',function(){if(!document.hidden){autoCheckout()}});
 var _save=save;save=function(){_save();try{badge();renderCalInfo()}catch(e){}};
 setTimeout(autoCheckout,800);
+setTimeout(function(){try{var F3='shortTermAddIwan20261218';if(localStorage.getItem(F3))return;var n=0;['Apartament 6','Apartament 7'].forEach(function(ap){if(bookings.some(function(b){return b&&b.apartment===ap&&b.startDate<'2026-12-26'&&b.endDate>'2026-12-18'}))return;bookings.push({apartment:ap,guest:'Znajomi Iwana',phone:'',email:'',startDate:'2026-12-18',startTime:'16:00',endDate:'2026-12-26',endTime:'11:00',price:1600,payment:'Brak wpłaty',note:'8 nocy × 200 zł'});n++});localStorage.setItem(F3,'1');if(n){save();renderSchedule();renderBookings();toast('Dodano: Znajomi Iwana – Ap. 6 i 7, 18–26.12')}}catch(x){}},2500);
 setTimeout(function(){try{var F2='shortTermFixGabriela1a';if(localStorage.getItem(F2))return;var n=0;bookings.forEach(function(b){if(b&&b.apartment==='Apartament 1'&&b.startDate==='2026-12-30'&&/^gabriela/i.test(String(b.guest||'').trim())){b.apartment='Apartament 1a';n++}});localStorage.setItem(F2,'1');if(n){save();renderSchedule();renderBookings();toast('Poprawione: Gabriela → Apartament 1a')}}catch(x){}},1500);
 setTimeout(function(){try{var F='shortTermFixDirty20261218';if(localStorage.getItem(F))return;var now=new Date(),t=ymd(now),mv=[];for(var i=history.length-1;i>=0;i--){var b=history[i],e=en(b);if(b&&b.imported==='excel'&&!b.cleaningStatus&&e&&e<=now&&ymd(e)===t){b.checkedOut=true;b.cleaningStatus='Do posprzątania';mv.push(history.splice(i,1)[0])}}localStorage.setItem(F,'1');if(mv.length){mv.forEach(function(b){bookings.push(b)});save();renderSchedule();renderBookings();toast('Do posprzątania: apartament '+mv.map(function(b){return b.apartment.replace('Apartament ','')}).join(', '))}}catch(x){}},1200);
 
