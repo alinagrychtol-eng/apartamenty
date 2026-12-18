@@ -42,6 +42,10 @@ textarea{min-height:120px;font-size:13px}
 .st{font-size:calc(14px*var(--s));color:#cfe0ff;padding:0 calc(24px*var(--s))}
 .out{background:none;color:#cfe0ff;font-size:calc(14px*var(--s));width:auto;padding:calc(6px*var(--s)) calc(10px*var(--s));text-decoration:underline}
 
+.row.tm{font-size:calc(22px*var(--s));color:#14213d;font-weight:600}.tm b{color:#0d2a4f;font-size:calc(28px*var(--s));font-weight:800}.tm .hi b{color:#0b5ed7}.row.dt{color:#14213d;font-size:calc(20px*var(--s));font-weight:600}
+.lateTxt{background:#fff0f3;color:#c8002f;font-weight:800;font-size:calc(19px*var(--s));border-radius:12px;padding:calc(8px*var(--s)) calc(12px*var(--s));text-align:center}
+.late{position:relative;overflow:visible!important;animation:lateGlow 1s ease-in-out infinite!important} .late::after{content:'';position:absolute;inset:-7px;border-radius:inherit;border:6px solid #ff1f3d;animation:lateBlink 1s steps(1,end) infinite;pointer-events:none;z-index:3} @keyframes lateBlink{0%{opacity:1}50%{opacity:.15}} @keyframes lateGlow{0%,100%{box-shadow:0 0 22px 6px rgba(255,31,61,.75)}50%{box-shadow:0 0 6px 1px rgba(255,31,61,.25)}}
+
 /* efekty */
 @keyframes inUp{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
 .anim .c{animation:inUp .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
@@ -91,7 +95,7 @@ function col(){return fbDb.collection('users').doc(fbUser.uid).collection('data'
 function start(){unsub.forEach(function(u){u()});unsub=[];$('st').textContent='⏳ Łączę…';
  unsub.push(col().doc('shortTermBookings').onSnapshot(function(d){try{BK=JSON.parse((d.data()||{}).v||'[]')}catch(e){BK=[]}$('st').textContent='✅ Połączono';render()},function(e){$('st').textContent='❌ '+plErr(e)}));
  unsub.push(col().doc('shortTermKeys').onSnapshot(function(d){try{KEYS=JSON.parse((d.data()||{}).v||'{}')}catch(e){KEYS={}}render()}))}
-function card(b,kind){var k=KEYS[key(b)]||{},p=b.payment||'Brak wpłaty',pc=p==='Opłacone'?'ok':p==='Zaliczka'?'zal':'no',h='<div class="c" data-k="'+encodeURIComponent(key(b))+'"><div class="apt">'+esc(short(b.apartment))+'</div><div class="guest">'+esc(b.guest||'?')+'</div><div class="row"><span class="price">'+money(b.price)+'</span><span class="pay '+pc+'">'+esc(p)+'</span></div><div class="row"><span>'+(kind==='in'?'przyjazd '+esc(b.startTime||''):'wyjazd '+esc(b.endTime||''))+'</span><span>'+esc(fdm(b.startDate))+' – '+esc(fdm(b.endDate))+'</span></div>';
+function card(b,kind){var k=KEYS[key(b)]||{},p=b.payment||'Brak wpłaty',pc=p==='Opłacone'?'ok':p==='Zaliczka'?'zal':'no',late=!k.r&&(kind==='out'||kind==='stay'&&k.g||kind==='in'&&b.endDate===ymd(new Date())&&k.g)&&new Date(b.endDate+'T'+(b.endTime||b.timeOut||'12:00'))<new Date(),h='<div class="c'+(late?' late':'')+'" data-k="'+encodeURIComponent(key(b))+'"><div class="apt">'+esc(short(b.apartment))+'</div><div class="guest">'+esc(b.guest||'?')+'</div><div class="row"><span class="price">'+money(b.price)+'</span><span class="pay '+pc+'">'+esc(p)+'</span></div><div class="row dt"><span>'+esc(fdm(b.startDate))+' – '+esc(fdm(b.endDate))+'</span></div><div class="row tm"><span'+(kind==='in'?' class="hi"':'')+'>przyjazd <b>'+esc(b.startTime||b.timeIn||'—')+'</b></span><span'+(kind!=='in'?' class="hi"':'')+'>wyjazd <b>'+esc(b.endTime||b.timeOut||'—')+'</b></span></div>'+(late?'<div class="lateTxt">⏰ Po terminie – klucze nie oddane!</div>':'');
  var enc=encodeURIComponent(key(b));
  if(kind==='in'||kind==='stay'){h+=k.g?'<div class="done"><span>✅ Klucze wydane '+hm(k.g)+'</span><a onclick="undo(\''+enc+'\',\'g\')">cofnij</a></div>':'<button class="give" onclick="mark(\''+enc+'\',\'g\')">🔑 Wydano klucze</button>'}
  var t0=ymd(new Date());if(kind==='out'||kind==='stay'||(kind==='in'&&b.endDate===t0&&k.g)){if(kind==='stay'&&!k.g){}else h+=k.r?'<div class="done"><span>✅ Klucze oddane '+hm(k.r)+'</span><a onclick="undo(\''+enc+'\',\'r\')">cofnij</a></div>':'<button class="ret" onclick="mark(\''+enc+'\',\'r\')">↩️ Oddano klucze</button>'}
@@ -124,7 +128,7 @@ function fxAfter(){var cards=[].slice.call(document.querySelectorAll('.c[data-k]
  Object.keys(FLASH).forEach(function(k){if(k.indexOf('_t')===0)return;var c=document.querySelector('.c[data-k="'+k+'"]');if(c){c.classList.remove('flG','flO');void c.offsetWidth;c.classList.add(FLASH[k]==='g'?'flG':'flO')}if(Date.now()-(FLASH['_t'+k]||0)>4000){delete FLASH[k];delete FLASH['_t'+k]}});
 }
 document.addEventListener('pointerdown',function(){ac()},{passive:true});
-function fit(){var R=document.documentElement,lo=innerWidth<600?0.8:0.5,v=1.25;R.style.setProperty('--s',v);while(v>lo&&R.scrollHeight>innerHeight+2){v=Math.round((v-0.05)*100)/100;R.style.setProperty('--s',v)}}
+function fit(){var R=document.documentElement,lo=innerWidth<600?0.8:0.5,v=1.25;R.style.setProperty('--s',v);while(v>lo&&(R.scrollHeight>innerHeight+2||R.scrollWidth>innerWidth+2)){v=Math.round((v-0.05)*100)/100;R.style.setProperty('--s',v)}}
 var _fitT;addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(function(){if(fbUser)fit()},200)});
 function ntfy(txt){if(!cfg||!cfg.topic)return;try{fetch('https://ntfy.sh/'+encodeURIComponent(cfg.topic),{method:'POST',body:txt,headers:{'Title':'Klucze','Tags':'key'}}).catch(function(){})}catch(e){}}
 function save(k,f,val){var ref=col().doc('shortTermKeys');return fbDb.runTransaction(function(tx){return tx.get(ref).then(function(d){var m={};try{m=JSON.parse((d.data()||{}).v||'{}')}catch(e){}var o=m[k]||{};if(val==null)delete o[f];else o[f]=val;m[k]=o;tx.set(ref,{v:JSON.stringify(m),t:Date.now(),dev:'tablet'})})})}

@@ -180,7 +180,7 @@ html.dark .cliHint{background:#2E2511;border-color:#5C4A1C}html.dark .chStats di
 .obRow{grid-template-columns:52px 1fr auto}
 html.dark .actTitle,html.dark #actBody,html.dark .actCancel{background:rgba(30,40,54,.97)!important}html.dark .actBtn{border-top-color:#2C3949!important;color:#6CB4FF!important}html.dark .actBtn.ok{color:#4CC46A!important}html.dark .actBtn.warn{color:#FFA24A!important}
 html.dark .payNag{background:#3A1C1A!important;border-color:#6B2B26!important}html.dark .payNag i{background:#1E2836}
-.tIss{position:absolute;top:8px;right:8px;background:#fff;color:#C46200;font-size:12px;font-weight:900;border-radius:10px;padding:2px 6px;box-shadow:0 2px 6px rgba(0,0,0,.2)}.tile{position:relative}
+.tIss{position:absolute;top:8px;right:8px;background:#fff;color:#C46200;font-size:12px;font-weight:900;border-radius:10px;padding:2px 6px;box-shadow:0 2px 6px rgba(0,0,0,.2)}.tile{position:relative} .late{position:relative;overflow:visible!important;animation:lateGlow 1s ease-in-out infinite!important} .late::after{content:'';position:absolute;inset:-7px;border-radius:inherit;border:6px solid #ffd400;animation:lateBlink 1s steps(1,end) infinite;pointer-events:none;z-index:3} @keyframes lateBlink{0%{opacity:1}50%{opacity:.15}} @keyframes lateGlow{0%,100%{box-shadow:0 0 22px 6px rgba(255,212,0,.8)}50%{box-shadow:0 0 6px 1px rgba(255,212,0,.25)}} 
 .issBox{background:#FFF8EE;border:1.5px solid #F3D3A3;border-radius:16px;padding:12px;margin-top:12px;display:flex;flex-direction:column;gap:8px}
 .issH{font-weight:900;font-size:16px;color:#8A4B00;display:flex;align-items:center;gap:8px}.issCnt{background:#E37400;color:#fff;border-radius:10px;padding:1px 8px;font-size:13px}
 .issQ{display:flex;flex-wrap:wrap;gap:6px}.issChip{min-height:34px!important;padding:4px 10px!important;border-radius:17px!important;background:#fff!important;color:#8A4B00!important;border:1px solid #F3D3A3!important;box-shadow:none!important;font-size:13px;font-weight:700;margin:0;text-transform:none;letter-spacing:0}.issChip::after{display:none}
@@ -1101,10 +1101,11 @@ function aptState(apt){var now=new Date(),cur=null,next=null,dirty=null;bookings
 function short(d){return d?String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0'):''}
 function renderSchedule(){var html='',dirtyCount=0,cnt={free:0,busy:0,future:0,dirty:0};APTS.forEach(function(apt){var z=aptState(apt),cls,lab,info;
  if(z.dirty){cls='dirty';lab='Do sprzątania';info=esc((z.dirty.guest||'').split(' ')[0]);dirtyCount++}
+ else if(z.cur&&en(z.cur)<new Date()){cls='busy late';lab='⏰ Po terminie';info=esc((z.cur.guest||'').split(' ')[0])+'<br>klucze nie oddane'}
  else if(z.cur){cls='busy';lab='Zajęty';info=esc((z.cur.guest||'').split(' ')[0])+'<br>do '+short(en(z.cur))}
  else if(z.next&&st(z.next).toDateString()===new Date().toDateString()){cls='future';lab='Przyjazd';info='dziś '+ft(st(z.next))+'<br>'+esc((z.next.guest||'').split(' ')[0])}
  else{cls='free';lab='Wolny';info=z.next?'rez. od '+short(st(z.next)):'&nbsp;'}
- cnt[cls]++;var nI=issuesOpen(apt).length;html+='<button type="button" class="tile '+cls+'" onclick="openApt(\''+apt+'\')">'+(nI?'<span class="tIss">🔧'+nI+'</span>':'')+(cls==='dirty'?'<span class="tBroom">🧹</span>':'')+'<span class="tNum">'+esc(apt.replace('Apartament ',''))+'</span><span class="tSt">'+lab+'</span><span class="tInfo">'+info+'</span></button>'});
+ cnt[cls.split(' ')[0]]++;var nI=issuesOpen(apt).length;html+='<button type="button" class="tile '+cls+'" onclick="openApt(\''+apt+'\')">'+(nI?'<span class="tIss">🔧'+nI+'</span>':'')+(cls==='dirty'?'<span class="tBroom">🧹</span>':'')+'<span class="tNum">'+esc(apt.replace('Apartament ',''))+'</span><span class="tSt">'+lab+'</span><span class="tInfo">'+info+'</span></button>'});
  $('schedule').innerHTML=html;$('dirty').textContent=dirtyCount;$('legend').innerHTML='<span class="lg free">'+cnt.free+' wolne</span><span class="lg busy">'+cnt.busy+' zajęte</span><span class="lg future">'+cnt.future+' przyjazd dziś</span>'+(cnt.dirty?'<span class="lg dirty">'+cnt.dirty+' do sprzątania</span>':'')}
 // --- karta apartamentu ---
 var curApt=null;
@@ -1199,7 +1200,7 @@ function applyTheme(){var t='auto';try{t=localStorage.getItem('shortTermTheme')|
 document.querySelectorAll('#themeSeg button').forEach(function(b){b.onclick=function(){try{localStorage.setItem('shortTermTheme',b.dataset.t)}catch(e){}applyTheme()}});if(window.matchMedia)try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}applyTheme();
 function applySound(){var v='on';try{v=localStorage.getItem('shortTermSound')||'on'}catch(e){}document.querySelectorAll('#soundSeg button').forEach(function(b){b.classList.toggle('active',b.dataset.s===v)})}
 document.querySelectorAll('#soundSeg button').forEach(function(b){b.onclick=function(){try{localStorage.setItem('shortTermSound',b.dataset.s)}catch(e){}applySound();if(b.dataset.s==='on')SFX('ok')}});applySound();
-setInterval(autoCheckout,30000);document.addEventListener('visibilitychange',function(){if(!document.hidden){autoCheckout()}});
+setInterval(autoCheckout,30000);setInterval(function(){try{renderSchedule()}catch(e){}},60000);document.addEventListener('visibilitychange',function(){if(!document.hidden){autoCheckout()}});
 var _save=save;save=function(){_save();try{badge();renderCalInfo()}catch(e){}};
 setTimeout(autoCheckout,800);
 setTimeout(function(){try{var F4='shortTermIwanTel';if(localStorage.getItem(F4))return;var n=0;bookings.forEach(function(b){if(b&&/znajomi iwana/i.test(String(b.guest||''))&&!b.phone){b.phone='886 836 449';n++}});if(n){localStorage.setItem(F4,'1');save();renderSchedule();renderBookings()}}catch(x){}},4000);
