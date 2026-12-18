@@ -107,7 +107,7 @@ function card(b,kind){var k=KEYS[key(b)]||{},p=b.payment||'Brak wpłaty',pc=p===
  +'<div class="stt">'+(stt==='wait'?'⏳ Czeka na klucze':stt==='with'?'🔑 Klucze u gościa'+(k.g?' od '+hm(k.g):''):'✅ Klucze oddane '+hm(k.r))+'</div>'
  +'<div class="apt">'+esc(short(b.apartment))+'</div><div class="guest">'+esc(b.guest||'?')+'</div><div class="row"><span class="price">'+money(b.price)+'</span><span class="pay '+pc+'">'+esc(p)+'</span></div><div class="row dt"><span>'+esc(fdm(b.startDate))+' – '+esc(fdm(b.endDate))+'</span></div><div class="row tm"><span'+(kind==='in'?' class="hi"':'')+'>przyjazd <b>'+esc(b.startTime||b.timeIn||'—')+'</b></span><span'+(kind!=='in'?' class="hi"':'')+'>wyjazd <b>'+esc(b.endTime||b.timeOut||'—')+'</b></span></div>'+(late?'<div class="lateTxt">⏰ Po terminie – klucze nie oddane!</div>':'');
  if(stt==='wait')h+='<button class="give" onclick="mark(\''+enc+'\',\'g\')">🔑 Wydaj klucze</button>';
- else if(stt==='with'){if(kind==='out'||b.endDate<=t0)h+='<button class="ret" onclick="mark(\''+enc+'\',\'r\')">↩️ Przyjmij klucze</button>';else if(kind==='stay')h+='<button class="mini" onclick="mark(\''+enc+'\',\'r\')">↩️ Oddał wcześniej</button>'}
+ else if(stt==='with')h+='<button class="ret" onclick="mark(\''+enc+'\',\'r\')">↩️ Przyjmij klucze</button>';
  if(k.r)h+='<a class="undo" onclick="undo(\''+enc+'\',\'r\')">cofnij oddanie</a>';else if(k.g)h+='<a class="undo" onclick="undo(\''+enc+'\',\'g\')">cofnij wydanie</a>';
  return h+'</div>'}
 function fdm(s){if(!s)return'';var p=s.split('-');return (+p[2])+'.'+p[1]}
