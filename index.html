@@ -209,6 +209,7 @@ html.dark .aiBox{background:#16233A;border-color:#2C4563}html.dark .aiBox summar
 .tkHint{min-height:20px;color:rgba(255,255,255,.75);font-size:14px;text-align:center;margin:8px 0}
 .tkBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin:8px 0 14px}.tkBtns button{min-height:46px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.2)!important;box-shadow:none!important;margin:0;font-size:14px;text-transform:none;letter-spacing:0;padding:6px!important}.tkBtns button::after{display:none}
 .tkSum{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}.tkChip{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:7px 10px}.tkChip span{display:block;font-size:11px;color:rgba(255,255,255,.6);font-weight:800;text-transform:uppercase}.tkChip b{font-size:14px}.tkChip.ok{border-color:rgba(246,217,139,.5)}.tkChip.cur{background:rgba(246,217,139,.2);border-color:#F6D98B}
+.tkForm{display:flex;gap:6px;width:100%;margin:4px 0 6px}.tkForm input{flex:1;margin:0;min-height:46px;background:rgba(255,255,255,.12)!important;color:#fff!important;border:1px solid rgba(255,255,255,.25)!important}.tkForm input::placeholder{color:rgba(255,255,255,.6)}.tkForm button{width:auto!important;min-height:46px!important;margin:0;padding:6px 16px!important;background:#F6D98B!important;color:#0B2D52!important;box-shadow:none!important}.tkForm button::after{display:none}
 </style>
 </head>
 <body>
@@ -221,7 +222,7 @@ html.dark .aiBox{background:#16233A;border-color:#2C4563}html.dark .aiBox summar
 <div id="talkOv" class="talkOv"><div class="tkTop"><span id="tkStep" class="tkStep"></span><button type="button" class="tkX" onclick="talkStop()">Zakończ</button></div>
 <div class="tkQ" id="tkQ"></div><div class="tkA" id="tkA"></div>
 <button type="button" class="tkMic" id="tkMic" onclick="talkMic()"><svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-<div class="tkHint" id="tkHint"></div>
+<div class="tkHint" id="tkHint"></div><form id="tkForm" class="tkForm" onsubmit="event.preventDefault();talkType()"><input id="tkIn" placeholder="…albo dotknij tu i użyj 🎤 na klawiaturze" autocomplete="off" enterkeyhint="send"><button type="submit">OK</button></form>
 <div class="tkBtns"><button type="button" onclick="talkBack()">← Wstecz</button><button type="button" onclick="talkSkip()">Pomiń</button><button type="button" onclick="talkRepeat()">🔁 Powtórz</button></div>
 <div class="tkSum" id="tkSum"></div></div>
 <div id="splash" onclick="splashEnd(true)"><div class="spIn">
@@ -269,12 +270,14 @@ html.dark .aiBox{background:#16233A;border-color:#2C4563}html.dark .aiBox summar
   ok:function(){tone(1046,0,.16,.12);tone(1568,.09,.26,.11)},                          // zapisano (dzyń-dzyń)
   del:function(){tone(420,0,.14,.12,'sine',220);noise(.02,.12,.05,600)},              // usunięcie (whoosh)
   toggle:function(){tone(1500,0,.025,.07);tone(1000,.035,.025,.06)},                   // przełącznik
+  listen:function(){tone(784,0,.11,.06,'sine');tone(1175,.07,.16,.05,'sine')},              // mikrofon gotowy (miękkie dzyń w górę)
+  heard:function(){tone(1175,0,.08,.045,'sine');tone(880,.05,.12,.04,'sine')},             // usłyszałam (w dół)
   warn:function(){tone(660,0,.12,.12,'triangle');tone(520,.14,.18,.12,'triangle')}     // ostrzeżenie
  };
  return function(k){if(!on()||!S[k])return;var n=Date.now();if(k!=='ok'&&k!=='del'&&n-last<25)return;last=n;try{S[k]()}catch(e){}}})();
 window.SFX=SFX;
 /* ===== ROZMOWA GŁOSOWA ===== */
-(function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition,syn=window.speechSynthesis,rec=null,step=0,ans={},phase='q',pending=null,voice=null,alive=false,heard='';
+(function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition,syn=window.speechSynthesis,alts=[],phBuf='',rec=null,step=0,ans={},phase='q',pending=null,voice=null,alive=false,heard='';
  var MON=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
  function pickVoice(){if(!syn)return;var v=syn.getVoices().filter(function(x){return /^pl/i.test(x.lang)}),want='';try{want=localStorage.getItem('shortTermVoice')||''}catch(e){}voice=v.filter(function(x){return x.voiceURI===want||x.name===want})[0]||v.filter(function(x){return /zosia|ewa|paulina|female/i.test(x.name)})[0]||v[0]||null;vcFill(v)}
  function vcFill(v){var el=$('vcSel');if(!el)return;if(!v.length){el.innerHTML='<option>Domyślny głos iPhone</option>';return}el.innerHTML=v.map(function(x){return '<option value="'+esc(x.voiceURI)+'"'+(voice&&voice.voiceURI===x.voiceURI?' selected':'')+'>'+esc(x.name.replace(/\s*\(.*?\)/,''))+(/enhanced|premium|rozszerz/i.test(x.name+x.voiceURI)?' ★':'')+'</option>'}).join('')}
@@ -293,7 +296,7 @@ window.SFX=SFX;
  function isSkip(t){return /\b(pomiń|pomin|dalej|nie wiem|brak|następne)\b/i.test(t)}
  var S=[
   {k:'apt',q:'Który apartament?',hint:'np. „trzy” albo „jeden a”',get:function(t){var r=P('apartament '+t);if(r.apartment)return {v:r.apartment,say:r.apartment};var m=nw(t).match(/(\d+)\s*([ab])?/i);if(m){var a='Apartament '+m[1]+(m[2]?m[2].toLowerCase():'');if(APTS.indexOf(a)>=0)return {v:a,say:a}}return null}},
-  {k:'guest',q:'Imię i nazwisko gościa?',hint:'np. „Anna Nowak”',get:function(t){var v=cap(t);return v.length>1?{v:v,say:v}:null},after:function(){return known('name')}},
+  {k:'guest',q:'Imię i nazwisko gościa?',hint:'np. „Anna Nowak”',get:function(t){t=String(t).replace(/^(to\s+|nazywa się\s+|pan\s+|pani\s+|gość\s+|imię\s+)+/i,'').replace(/[0-9]/g,'');var v=cap(t);return v.length>1?{v:v,say:v}:null},after:function(){return known('name')}},
   {k:'phone',q:'Numer telefonu?',hint:'powiedz cyfry, np. „pięćset sto dwieście…”',get:function(t){var d=nw(t).replace(/\D/g,'');if(d.length===11&&d.indexOf('48')===0)d=d.slice(2);if(d.length<9)return null;var f=d.replace(/(\d{3})(?=\d)/g,'$1 ');return {v:f,say:f.split(' ').join(', ')}},after:function(){return known('phone')}},
   {k:'start',q:'Kiedy przyjazd? Powiedz datę i godzinę.',hint:'np. „dwudziestego grudnia o piętnastej” albo „jutro o szesnastej”',get:function(t){var r=P('od '+t);if(!r.startDate)return null;return {v:{d:r.startDate,t:r.startTime||'',raw:t},say:spDate(r.startDate,r.startTime)}}},
   {k:'end',q:'Kiedy wyjazd? Możesz powiedzieć na przykład: na trzy noce.',hint:'np. „dwudziestego trzeciego o jedenastej” albo „na 3 noce”',get:function(t){var st0=ans.start?ans.start.raw:'dziś';if(ans.start&&!/noc|dni|doby|weekend|jutr|pojutrz|poniedz|wtor|środ|czwart|piąt|sobot|niedziel|stycz|lut|mar|kwie|maj|czerw|lip|sierp|wrze|paźdz|listop|grud|\d+[.\/]\d+/i.test(t)){var mi=+ans.start.d.split('-')[1]-1;t=/\s(o|godz)/i.test(t)?t.replace(/\s(o|godz)/i,' '+MON[mi]+' $1'):t+' '+MON[mi]}var r=P('od '+st0+' '+(/noc|dni|doby|weekend/i.test(t)?t:'do '+t));if(!r.endDate)return null;return {v:{d:r.endDate,t:r.endTime||''},say:spDate(r.endDate,r.endTime)}}},
@@ -307,27 +310,30 @@ window.SFX=SFX;
  function chips(){$('tkSum').innerHTML=S.map(function(x,i){var a=ans[x.k];var lab={apt:'Apartament',guest:'Gość',phone:'Telefon',start:'Przyjazd',end:'Wyjazd',people:'Osoby',price:'Cena',pay:'Płatność'}[x.k];var val=a==null?'–':(typeof a==='object'?spDate(a.d,a.t):String(a).replace('Apartament ','Ap. '));return '<div class="tkChip'+(i===step?' cur':'')+(a!=null?' ok':'')+'"><span>'+lab+'</span><b>'+esc(val)+'</b></div>'}).join('')}
  function ui(q,a,listening){$('tkQ').textContent=q;$('tkA').textContent=a||'';$('tkMic').classList.toggle('on',!!listening);$('tkStep').textContent=step<S.length?'Pytanie '+(step+1)+' z '+S.length:'Podsumowanie';chips()}
  function listen(){if(!alive)return;if(!SR){$('tkHint').textContent='Ten telefon nie ma rozpoznawania mowy – użyj klawiatury.';return}
-  try{rec&&rec.abort()}catch(e){}heard='';rec=new SR();rec.lang='pl-PL';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=1;
-  rec.onresult=function(e){var t='',f=false;for(var i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal)f=true}heard=t;$('tkA').textContent='„'+t+'”';if(f){try{rec.stop()}catch(x){}}};
+  try{rec&&rec.abort()}catch(e){}heard='';rec=new SR();rec.lang='pl-PL';rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=5;alts=[];
+  rec.onresult=function(e){var t='',f=false;for(var i=0;i<e.results.length;i++){t+=e.results[i][0].transcript;if(e.results[i].isFinal){f=true;alts=[];for(var j=0;j<e.results[i].length;j++)alts.push(e.results[i][j].transcript)}}heard=t;$('tkA').textContent='„'+t+'”';if(f){try{rec.stop()}catch(x){}}};
   rec.onerror=function(e){$('tkMic').classList.remove('on');if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture')$('tkHint').textContent='Dotknij mikrofon i mów.';else if(e.error==='no-speech')$('tkHint').textContent='Nic nie słyszę – dotknij mikrofon i mów.'};
-  rec.onend=function(){$('tkMic').classList.remove('on');if(!alive)return;var t=heard.trim();if(t)got(t)};
-  try{rec.start();$('tkMic').classList.add('on');SFX('toggle')}catch(e){$('tkHint').textContent='Dotknij mikrofon i mów.'}}
+  rec.onend=function(){$('tkMic').classList.remove('on');if(!alive)return;var t=heard.trim();if(t)got(t,alts.slice())};
+  try{rec.start();$('tkMic').classList.add('on');SFX('listen')}catch(e){$('tkHint').textContent='Dotknij mikrofon i mów.'}}
  function ask(){if(!alive)return;phase='q';if(step>=S.length)return summary();var x=S[step];ui(x.q,'',false);$('tkHint').textContent='';say(x.q,function(){$('tkHint').textContent=x.hint;listen()})}
- function got(t){if(phase==='confirm'){if(isYes(t)){accept();return}if(isNo(t)){pending=null;say('Dobrze, powiedz jeszcze raz.',function(){phase='q';ui(S[step].q,'',false);listen()});return}accept();return}
+ function got(t,A){if(phase==='confirm'){if(isYes(t)){accept();return}if(isNo(t)){pending=null;say('Dobrze, powiedz jeszcze raz.',function(){phase='q';ui(S[step].q,'',false);listen()});return}accept();return}
   if(phase==='save'){if(isYes(t)){finish(true)}else{finish(false)}return}
-  if(isSkip(t)){next();return}
-  var r=S[step].get(t);if(!r){say('Nie zrozumiałam. '+S[step].q,function(){$('tkHint').textContent=S[step].hint;listen()});return}
-  pending=r;phase='confirm';ui(S[step].q,r.say,false);say(r.say+'. Dobrze?',function(){$('tkHint').textContent='powiedz „tak” albo „nie”';listen()})}
+  if(isSkip(t)){phBuf='';next();return}
+  var x0=S[step];if(x0.k==='phone'){var dd=nw(t).replace(/\D/g,'');if(dd&&(phBuf+dd).length<9){phBuf+=dd;$('tkA').textContent=phBuf.replace(/(\d{3})(?=\d)/g,'$1 ')+' …';$('tkHint').textContent='mów dalej';listen();return}if(phBuf){t=phBuf+dd;phBuf=''}}
+  var r=null,cand=[t].concat(A||[]);for(var ci=0;ci<cand.length&&!r;ci++){if(cand[ci])r=x0.get(cand[ci])}if(!r){say('Nie zrozumiałam. '+S[step].q,function(){$('tkHint').textContent=S[step].hint;listen()});return}
+  SFX('heard');pending=r;ui(S[step].q,r.say,false);var x=S[step];ans[x.k]=r.v;pending=null;var extra=x.after?x.after():'';step++;chips();
+  if(step>=S.length){summary(extra?extra+' ':'');return}var nx=S[step];phase='q';ui(nx.q,'',false);say((extra?extra+' ':'')+nx.q,function(){$('tkHint').textContent=nx.hint;listen()})}
  function accept(){var x=S[step];ans[x.k]=pending.v;pending=null;var extra=x.after?x.after():'';if(extra){chips();say(extra,next)}else next()}
  function next(){step++;ask()}
  function fillForm(){if(ans.apt)$('apartment').value=ans.apt;if(ans.guest)$('guest').value=ans.guest;if(ans.phone)$('phone').value=ans.phone;if(ans.start){$('startDate').value=ans.start.d;if(ans.start.t)$('startTime').value=ans.start.t}if(ans.end){$('endDate').value=ans.end.d;if(ans.end.t)$('endTime').value=ans.end.t}if(ans.people)$('people').value=ans.people;if(ans.price)$('price').value=ans.price;if(ans.pay)$('payment').value=ans.pay;
   ['apartment','guest','phone','startDate','startTime','endDate','endTime','people','price','payment'].forEach(function(k){var e=$(k);if(e&&e.value)e.classList.add('filled');try{e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))}catch(x){}})}
- function summary(){phase='save';fillForm();var t='Podsumowanie. '+(ans.apt||'Apartament nieznany')+'. '+(ans.guest||'')+'. '+(ans.start?'Przyjazd '+spDate(ans.start.d,ans.start.t)+'. ':'')+(ans.end?'Wyjazd '+spDate(ans.end.d,ans.end.t)+'. ':'')+(ans.price?ans.price+' złotych. ':'')+(ans.pay?ans.pay+'. ':'')+'Zapisać rezerwację?';ui('Zapisać rezerwację?','',false);say(t,function(){$('tkHint').textContent='„tak” – zapisuję, „nie” – zostawiam do poprawki';listen()})}
+ function summary(pre){phase='save';fillForm();var t=(pre||'')+'Podsumowanie. '+(ans.apt||'Apartament nieznany')+'. '+(ans.guest||'')+'. '+(ans.start?'Przyjazd '+spDate(ans.start.d,ans.start.t)+'. ':'')+(ans.end?'Wyjazd '+spDate(ans.end.d,ans.end.t)+'. ':'')+(ans.price?ans.price+' złotych. ':'')+(ans.pay?ans.pay+'. ':'')+'Zapisać rezerwację?';ui('Zapisać rezerwację?','',false);say(t,function(){$('tkHint').textContent='„tak” – zapisuję, „nie” – zostawiam do poprawki';listen()})}
  function finish(saveIt){alive=false;try{rec&&rec.abort()}catch(e){}$('talkOv').classList.remove('show');document.body.classList.remove('noscroll');if(saveIt){var miss=['apartment','guest','startDate','endDate'].filter(function(k){return !$(k).value});if(miss.length){say('Brakuje danych. Uzupełnij ręcznie.');toast('Uzupełnij brakujące pola');return}say('Zapisuję.');$('formSubmit').click()}else{say('Dobrze, popraw ręcznie i zapisz.');$('form').scrollIntoView({behavior:'smooth'})}}
- window.talkStart=function(){if(!syn&&!SR){alert('Ten telefon nie obsługuje mowy w aplikacji.');return}alive=true;step=0;ans={};talkKnown={};pending=null;$('talkOv').classList.add('show');document.body.classList.add('noscroll');ui('','',false);
+ window.talkStart=function(){if(!syn&&!SR){alert('Ten telefon nie obsługuje mowy w aplikacji.');return}alive=true;step=0;ans={};phBuf='';talkKnown={};pending=null;$('talkOv').classList.add('show');document.body.classList.add('noscroll');ui('','',false);
   try{if(syn){var u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}}catch(e){}  // odblokowanie głosu w iPhonie
   say('Dzień dobry. Zapytam o rezerwację po kolei.',ask)};
  window.talkStop=function(){alive=false;try{rec&&rec.abort()}catch(e){}try{syn&&syn.cancel()}catch(e){}if(Object.keys(ans).length)fillForm();$('talkOv').classList.remove('show');document.body.classList.remove('noscroll')};
+ window.talkType=function(){var v=$('tkIn').value.trim();if(!v||!alive)return;$('tkIn').value='';$('tkIn').blur();try{rec&&rec.abort()}catch(e){}try{syn&&syn.cancel()}catch(e){}$('tkA').textContent='„'+v+'”';got(v,[])};
  window.talkMic=function(){if(!alive)return;try{syn&&syn.cancel()}catch(e){}listen()};
  window.talkSkip=function(){if(!alive)return;try{rec&&rec.abort()}catch(e){}try{syn&&syn.cancel()}catch(e){}if(phase==='save')return;phase='q';next()};
  window.talkBack=function(){if(!alive)return;try{rec&&rec.abort()}catch(e){}try{syn&&syn.cancel()}catch(e){}if(step>0)step--;phase='q';ask()};
