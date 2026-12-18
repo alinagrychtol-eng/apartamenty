@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#0B4F8C">
@@ -149,6 +149,11 @@ html.dark .tCol,html.dark .ntfyBox{background:var(--panel)!important;border-colo
 @keyframes spPulse{0%,100%{box-shadow:0 0 0 0 rgba(227,180,79,.0)}50%{box-shadow:0 0 0 8px rgba(227,180,79,.18)}}@keyframes spBeat{50%{transform:scale(1.08)}}
 @keyframes spDraw{to{stroke-dashoffset:0}}@keyframes spPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 @keyframes spUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes spLn{to{width:180px}}@keyframes spSh{to{left:130%}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+*{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;overscroll-behavior-y:none}
+input,select,textarea{font-size:16px!important;font-family:inherit}
+svg{shape-rendering:geometricPrecision}
 </style>
 </head>
 <body>
@@ -198,6 +203,7 @@ html.dark .tCol,html.dark .ntfyBox{background:var(--panel)!important;border-colo
  };
  return function(k){if(!on()||!S[k])return;var n=Date.now();if(k!=='ok'&&k!=='del'&&n-last<25)return;last=n;try{S[k]()}catch(e){}}})();
 window.SFX=SFX;
+['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
 function splashMusic(){try{if(localStorage.getItem('shortTermSound')==='off')return}catch(e){}var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var x=splashMusic.c||(splashMusic.c=new C());if(x.state==='suspended'){x.resume();if(x.state==='suspended')return false}
  var N=[[523.25,0],[659.25,.18],[783.99,.36],[1046.5,.54],[987.77,.9],[1046.5,1.08],[1318.5,1.26]];
  N.forEach(function(n,i){[1,2].forEach(function(h){var o=x.createOscillator(),g=x.createGain(),t=x.currentTime+n[1],d=i===N.length-1?1.6:.55;o.type=h===1?'sine':'triangle';o.frequency.value=n[0]*h;o.connect(g);g.connect(x.destination);var v=(h===1?.11:.025);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05)})});
