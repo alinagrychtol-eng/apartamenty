@@ -112,7 +112,7 @@ function numWords(L){
  var tk=L.split(/(\s+)/),out=[],cur=null,last=null;
  function flush(){if(cur!==null){out.push(String(cur));cur=null;last=null}}
  for(var i=0;i<tk.length;i++){var w=tk[i];if(/^\s+$/.test(w)){if(cur===null)out.push(w);continue}
-  var m=w.match(new RegExp('^(['+LIT+']+)([,.;:!?]*)$')),v=m?wordVal(m[1]):null;
+  var m=w.match(new RegExp('^(['+LIT+']+)([,.;:!?]*)$','i')),v=m?wordVal(m[1].toLowerCase()):null;
   if(v!==null){if(v===1000){cur=(cur||1)*1000;last=1000}else if(cur!==null&&v<place(last)&&(last!==1000||true)){cur+=v;last=v}else{flush();if(out.length&&!/\s$/.test(out[out.length-1]))out.push(' ');cur=v;last=v}
    if(m[2]){flush();out.push(m[2])}continue}
   flush();if(out.length&&!/\s$/.test(out[out.length-1]))out.push(' ');out.push(w)}
@@ -122,7 +122,7 @@ var MON='stycznia|styczeń|styczniu|lutego|luty|lutym|marca|marzec|marcu|kwietni
 var MS=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];function MI(w){return MS.indexOf(w.slice(0,3))}
 var DOW=[['niedziel',0],['poniedział',1],['wtor',2],['środ',3],['czwart',4],['piąt',5],['sobot',6]];
 var STOPW='od|do|tel|telefon|telefonu|komórka|komórki|numer|nr|apartament|apartamencie|pokój|pokoju|mieszkanie|lokal|na|za|cena|kwota|koszt|zł|złotych|pln|zaliczka|zadatek|opłacone|zapłacone|godz|godzina|godzinie|o|e-mail|email|mail|przyjazd|wyjazd|przyjeżdża|wyjeżdża|zameldowanie|wymeldowanie|dziś|dzisiaj|jutro|jutra|pojutrze|weekend|noc|noce|nocy|doba|doby|dni|osoby|osób|osoba|z|ze|i|oraz|płatność|brak|wpłaty|gość|gości|klient|klientka|pan|pani|państwo|notatka|uwagi|uwaga|termin|rezerwacja|rezerwuje|rezerwację|dla|przez|w|we|tydzień|booking|airbnb|nocowanie|przelew|gotówka|blik|dorosłych|dzieci|dziecko|razem|tak|jest|będzie|a';
-function isStop(w){return new RegExp('^('+STOPW+'|'+MON+')$','i').test(w)||/^(poniedział|wtor|środ|czwart|piąt|sobot|niedziel)/i.test(w)||/\d/.test(w)}
+function isStop(w){return new RegExp('^('+STOPW+'|'+MON+'|dnia|dzień|dniu|roku|rok|rano|wieczorem|wieczór|południe|popołudniu|godzin\\w*|godzinach|noc\\w*|termin\\w*|od dnia)$','i').test(w)||wordVal(w.toLowerCase())!==null||/^(sty|lut|mar|kwi|cze|lip|sie|wrz|paź|lis|gru)\\.?$/i.test(w)||/^(poniedział|wtor|środ|czwart|piąt|sobot|niedziel)/i.test(w)||/\d/.test(w)}
 function p2(n){return String(n).padStart(2,'0')}
 function iso(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
 function addD(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
@@ -179,7 +179,7 @@ function parse(txt,APTS,now){
  re=/(?:^|\s)(20\d{2})-(\d{1,2})-(\d{1,2})(?=[\s,]|$)/g;
  while(x=re.exec(L)){if(isUsed(x.index+1))continue;var d3=mk(+x[3],+x[2]-1,+x[1]);if(d3){ev.push({i:x.index,d:d3,kind:kindAt(x.index+1)});mark(x.index,x[0].length)}}
  re=/(?:^|\s)(\d{1,2})[.\/](\d{1,2})(?:[.\/](\d{2,4}))?(?=[\s,]|$)/g;
- while(x=re.exec(L)){if(isUsed(x.index+1))continue;var mo2=+x[2],pre=L.slice(Math.max(0,x.index-12),x.index+1);if(mo2<1||mo2>12||/^0+$/.test(x[2])||/(godz\w*|o|około|ok\.?)\s*$/.test(pre))continue;if(x[2].length===2&&+x[1]<=23&&(x[2]==='30'||x[2]==='15'||x[2]==='45'))continue;var d4=mk(+x[1],mo2-1,x[3]?(+x[3]<100?2000+ +x[3]:+x[3]):null);if(d4){ev.push({i:x.index+1,d:d4,kind:kindAt(x.index+1)});mark(x.index,x[0].length)}}
+ while(x=re.exec(L)){if(isUsed(x.index+1))continue;var mo2=+x[2],pre=L.slice(Math.max(0,x.index-12),x.index+1);if(mo2<1||mo2>12||/^0+$/.test(x[2])||/(?:^|\s)(godz\w*|o|około|ok\.?)\s*$/.test(pre))continue;if(x[2].length===2&&+x[1]<=23&&(x[2]==='30'||x[2]==='15'||x[2]==='45'))continue;var d4=mk(+x[1],mo2-1,x[3]?(+x[3]<100?2000+ +x[3]:+x[3]):null);if(d4){ev.push({i:x.index+1,d:d4,kind:kindAt(x.index+1)});mark(x.index,x[0].length)}}
  // słowa względne
  [['pojutrze',2],['jutro',1],['jutra',1],['dzisiaj',0],['dziś',0],['dzisiejsz',0]].forEach(function(e){var j=L.search(new RegExp('\\s'+e[0]));if(j>=0&&!isUsed(j+1)&&!ev.some(function(v){return v.w===e[0]})){ev.push({i:j+1,d:addD(today,e[1]),kind:kindAt(j+1),w:e[0]});mark(j+1,e[0].length)}});
  m=L.match(/za\s+(\d{1,2})\s+(dni|dzień)/);if(m){ev.push({i:m.index,d:addD(today,+m[1]),kind:'s'});mark(m.index,m[0].length)}
@@ -209,8 +209,8 @@ function parse(txt,APTS,now){
  L=L.replace(/w południe|w samo południe|o południu/g,' o 12:00 ').replace(/o północy|północ/g,' o 23:59 ');
  re=/(?:o|godz\w*|około|ok\.?|na)?\s*(\d{1,2})[:.](\d{2})(?!\d)(?![.\/]\d)/g;
  while(x=re.exec(L)){var q=x.index+x[0].search(/\d/);if(isUsed(q)||+x[1]>23||+x[2]>59)continue;times.push({i:q,v:p2(x[1])+':'+x[2]});mark(q,x[0].length)}
- re=/(?:o|godz\w*|godzina|około|ok\.?|przed|po)\s+(\d{1,2})(?:\s+(\d{2}))?(?![\d:.])(?:\s*(rano|wieczorem|po południu))?/g;
- while(x=re.exec(L)){var q2=x.index+x[0].search(/\d/);if(isUsed(q2)||+x[1]>23)continue;var hh=+x[1];if(x[3]&&x[3]!=='rano'&&hh<12)hh+=12;var mm2=x[2]&&+x[2]<60?x[2]:'00';times.push({i:q2,v:p2(hh)+':'+mm2});mark(x.index,x[0].length)}
+ re=/(?:o|godz\w*|godzina|około|ok\.?|przed|po|od|do)\s+(\d{1,2})(?:\s+(\d{2}))?(?![\d:.])(?:\s*(rano|wieczorem|po południu))?/g;
+ while(x=re.exec(L)){var q2=x.index+x[0].search(/\d/);if(isUsed(q2)||+x[1]>23)continue;if(/^(od|do)\s/.test(x[0].trim())&&(!/(?:^|\s)$/.test(L.slice(x.index-1,x.index+1).slice(0,1)+' ')||new RegExp('^\\s*('+MON+'|noc|nocy|dni|dob|os|tydz|[.\\/]\\d)').test(L.slice(x.index+x[0].length))))continue;var hh=+x[1];if(x[3]&&x[3]!=='rano'&&hh<12)hh+=12;var mm2=x[2]&&+x[2]<60?x[2]:'00';times.push({i:q2,v:p2(hh)+':'+mm2});mark(x.index,x[0].length)}
  times.sort(function(a,b){return a.i-b.i});
  times.forEach(function(t){var b=L.slice(Math.max(0,t.i-30),t.i),kind=null;
   var ks=Math.max(b.lastIndexOf('przyjazd'),b.lastIndexOf('przyjeżdża'),b.lastIndexOf('przyjedzie'),b.lastIndexOf('zameldow'),b.lastIndexOf('check'),b.lastIndexOf(' od ')),ke=Math.max(b.lastIndexOf('wyjazd'),b.lastIndexOf('wyjeżdża'),b.lastIndexOf('wyjedzie'),b.lastIndexOf('wymeldow'),b.lastIndexOf(' do '));
@@ -228,7 +228,7 @@ function parse(txt,APTS,now){
  var g=null;
  m=T.match(/(?:gość|gościa|klient\w*|pan|pani|panią|pana|państwo|nazwisko|na nazwisko|nazywa się|imię i nazwisko|rezerwuje|rezerwacja dla|zarezerwował\w*|dla)\s*:?\s+(.{2,60})/i);
  if(m)g=takeName(m[1]);
- if(!g){m=T.match(/(?:apartament\w*|pokój|pokoju|mieszkani\w*|lokal\w*)\s+(?:nr\.?\s*|numer\s+)?\d{1,2}\s*a?\b[,.]?\s+(.{2,60})/i);if(m){var cand=takeName(m[1]);if(cand&&cand.split(' ').length>=2)g=cand}}
+ if(!g){m=T.match(/(?:apartament\w*|pokój|pokoju|mieszkani\w*|lokal\w*)\s+(?:nr\.?\s*|numer\s+)?\d{1,2}\s*a?\b[,.]?\s+(.{2,60})/i);if(m){var cand=takeName(m[1]);if(cand&&(cand.split(' ').length>=2||/^[A-ZĄĆĘŁŃÓŚŹŻ]/.test(cand)))g=cand}}
  if(!g){T.split(/[,;\n]/).some(function(seg){seg=seg.trim();if(!seg||/\d/.test(seg))return false;var c=takeName(seg);if(c&&c.split(' ').length<=3&&c.split(' ').length===seg.split(/\s+/).length){g=c;return true}return false})}
  if(!g){m=T.match(/([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż]+)\s+([A-ZĄĆĘŁŃÓŚŹŻ][a-ząćęłńóśźż'-]+)(?![A-Za-ząćęłńóśźżĄĆĘŁŃÓŚŹŻ])/g);if(m)m.some(function(c){if(!c.split(' ').some(isStop)){g=c;return true}return false})}
  if(g)r.guest=g.split(' ').map(function(z){return z.charAt(0).toUpperCase()+z.slice(1)}).join(' ');
