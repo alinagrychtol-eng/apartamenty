@@ -131,9 +131,36 @@ html.dark .tlTrack{background:repeating-linear-gradient(90deg,transparent 0,tran
 html.dark .lg.free,html.dark .aEmpty{background:#173323}html.dark .lg.busy{background:#3A1C1A}html.dark .lg.future,html.dark .pill.vip,html.dark .opWarn.dirty{background:#3A2C12}html.dark .lg.dirty{background:#2A1F44}
 html.dark .bkNag,html.dark .opWarn.ban{background:#3A1C1A;border-color:#6B2B26}
 html.dark .tCol,html.dark .ntfyBox{background:var(--panel)!important;border-color:var(--line)!important}
+#splash{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 35%,#1A4F86 0%,#0B2D52 55%,#061A30 100%);transition:opacity .6s ease,transform .6s ease;overflow:hidden}
+#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+.spIn{display:flex;flex-direction:column;align-items:center;gap:6px}
+.spLogo{width:170px;height:170px;filter:drop-shadow(0 6px 22px rgba(227,180,79,.35));animation:spPop 1.1s cubic-bezier(.2,.9,.3,1.2) both}
+.spRing{stroke-dasharray:553;stroke-dashoffset:553;animation:spDraw 1.2s .1s ease-out forwards;transform-origin:center}
+.spRing2{stroke-dasharray:490;stroke-dashoffset:490;animation:spDraw 1.2s .35s ease-out forwards}
+.spA{stroke-dasharray:260;stroke-dashoffset:260;animation:spDraw .9s .5s ease-in-out forwards}
+.spGl{stroke-dasharray:260;stroke-dashoffset:260;animation:spDraw .9s .8s ease-in-out forwards}
+.spRoof{stroke-dasharray:90;stroke-dashoffset:90;animation:spDraw .6s 1.25s ease-out forwards}
+.spT1{color:#fff;font-weight:800;letter-spacing:.55em;font-size:15px;margin-top:14px;padding-left:.55em;opacity:0;animation:spUp .7s 1.3s ease-out forwards}
+.spT2{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:40px;line-height:1.1;background:linear-gradient(90deg,#F6D98B,#E3B44F,#F6D98B);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:0;animation:spUp .8s 1.5s ease-out forwards}
+.spLine{height:2px;width:0;background:linear-gradient(90deg,transparent,#E3B44F,transparent);margin-top:8px;animation:spLn .8s 1.8s ease-out forwards}
+.spShine{position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.12),transparent);transform:skewX(-18deg);animation:spSh 1.1s 1.9s ease-in-out forwards}
+.spTap{margin-top:34px;color:rgba(255,255,255,.85);font-size:14px;font-weight:700;letter-spacing:.08em;border:1px solid rgba(227,180,79,.6);border-radius:22px;padding:9px 20px;opacity:0;animation:spUp .6s 2.2s ease-out forwards,spPulse 1.6s 2.8s ease-in-out infinite}
+#splash.play .spTap{animation:none;opacity:0;transition:opacity .3s}#splash.play .spLogo{animation:spBeat .5s ease-out}
+@keyframes spPulse{0%,100%{box-shadow:0 0 0 0 rgba(227,180,79,.0)}50%{box-shadow:0 0 0 8px rgba(227,180,79,.18)}}@keyframes spBeat{50%{transform:scale(1.08)}}
+@keyframes spDraw{to{stroke-dashoffset:0}}@keyframes spPop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes spUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes spLn{to{width:180px}}@keyframes spSh{to{left:130%}}
 </style>
 </head>
 <body>
+<div id="splash" onclick="splashEnd(true)"><div class="spIn">
+<svg class="spLogo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="spG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D98B"/><stop offset=".5" stop-color="#E3B44F"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs>
+<circle class="spRing" cx="100" cy="100" r="88" fill="none" stroke="url(#spG)" stroke-width="4"/>
+<circle class="spRing2" cx="100" cy="100" r="78" fill="none" stroke="url(#spG)" stroke-width="1.2" opacity=".6"/>
+<path class="spA" d="M44 140 L74 58 L104 140 M56 112 L92 112" fill="none" stroke="url(#spG)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="spGl" d="M158 78 A32 32 0 1 0 156 124 L156 104 L134 104" fill="none" stroke="url(#spG)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="spRoof" d="M62 44 L100 22 L138 44" fill="none" stroke="url(#spG)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<div class="spT1">APARTAMENTY</div><div class="spT2">Hetmańska</div><div class="spLine"></div><div class="spTap">Dotknij, aby wejść</div></div><div class="spShine"></div></div>
 <main class="app">
 <section class="card head"><div><div class="brand">APARTAMENTY HETMAŃSKA</div><div class="small" id="dateNow">Ładowanie...</div></div><div class="hRight"><div class="time" id="timeNow">00:00:00</div><button type="button" class="qbtn big" onclick="help('all')" aria-label="Instrukcja">?</button></div></section>
 
@@ -171,6 +198,12 @@ html.dark .tCol,html.dark .ntfyBox{background:var(--panel)!important;border-colo
  };
  return function(k){if(!on()||!S[k])return;var n=Date.now();if(k!=='ok'&&k!=='del'&&n-last<25)return;last=n;try{S[k]()}catch(e){}}})();
 window.SFX=SFX;
+function splashMusic(){try{if(localStorage.getItem('shortTermSound')==='off')return}catch(e){}var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var x=splashMusic.c||(splashMusic.c=new C());if(x.state==='suspended'){x.resume();if(x.state==='suspended')return false}
+ var N=[[523.25,0],[659.25,.18],[783.99,.36],[1046.5,.54],[987.77,.9],[1046.5,1.08],[1318.5,1.26]];
+ N.forEach(function(n,i){[1,2].forEach(function(h){var o=x.createOscillator(),g=x.createGain(),t=x.currentTime+n[1],d=i===N.length-1?1.6:.55;o.type=h===1?'sine':'triangle';o.frequency.value=n[0]*h;o.connect(g);g.connect(x.destination);var v=(h===1?.11:.025);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.05)})});
+ [261.63,329.63,392].forEach(function(f){var o=x.createOscillator(),g=x.createGain(),t=x.currentTime+1.26;o.frequency.value=f;o.connect(g);g.connect(x.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.05,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+2);o.start(t);o.stop(t+2.1)});return true}
+window.splashEnd=function(){var sp=document.getElementById('splash');if(!sp||sp.dataset.go)return;sp.dataset.go='1';var m=splashMusic();sp.classList.add('play');setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.remove()},700)},m?1300:200)};
+
 document.addEventListener('pointerdown',function(e){var el=e.target.closest('button,a,.tile,.stat,select,input[type=checkbox],input[type=radio],.fItem');if(!el)return;
  if(el.matches('.delBtn,.danger'))return SFX('del');if(el.closest('.bnav'))return SFX('nav');if(el.matches('.fab,#fab'))return SFX('open');if(el.matches('.xbtn,[aria-label=Zamknij],.ghost'))return SFX('close');if(el.closest('.seg,.opGrid'))return SFX('toggle');SFX('tap')},true);
 document.addEventListener('keydown',function(e){var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'))SFX('key')},true);
