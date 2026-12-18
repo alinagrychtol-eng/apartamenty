@@ -77,7 +77,7 @@ function card(b,kind){var k=KEYS[key(b)]||{},p=b.payment||'Brak wpłaty',pc=p===
  var t0=ymd(new Date());if(kind==='out'||kind==='stay'||(kind==='in'&&b.endDate===t0&&k.g)){if(kind==='stay'&&!k.g){}else h+=k.r?'<div class="done"><span>✅ Klucze oddane '+hm(k.r)+'</span><a onclick="undo(\''+enc+'\',\'r\')">cofnij</a></div>':'<button class="ret" onclick="mark(\''+enc+'\',\'r\')">↩️ Oddano klucze</button>'}
  return h+'</div>'}
 function fdm(s){if(!s)return'';var p=s.split('-');return (+p[2])+'.'+p[1]}
-function render(){if(!fbUser)return;var t=ymd(new Date()),ins=[],outs=[],stay=[];BK.forEach(function(b){if(!b||!b.startDate)return;if(b.startDate===t)ins.push(b);else if(b.endDate===t)outs.push(b);else if(b.startDate<t&&b.endDate>t)stay.push(b)});
+function render(){if(!fbUser)return;var t=ymd(new Date()),ins=[],outs=[],stay=[];BK.forEach(function(b){if(!b||!b.startDate)return;var kk=KEYS[key(b)]||{};if(b.startDate===t)ins.push(b);else if(b.endDate===t||(b.endDate<t&&kk.g&&!kk.r&&!b.checkedOut))outs.push(b);else if(b.startDate<t&&b.endDate>t)stay.push(b)});
  var srt=function(a,b){return String(a.apartment).localeCompare(String(b.apartment),'pl',{numeric:true})};ins.sort(srt);outs.sort(srt);stay.sort(srt);
  $('app').innerHTML='<h2>Dziś przyjeżdżają ('+ins.length+')</h2>'+(ins.length?'<div class="grid">'+ins.map(function(b){return card(b,'in')}).join('')+'</div>':'<div class="empty">Brak przyjazdów dziś.</div>')+
   '<h2>Dziś wyjeżdżają ('+outs.length+')</h2>'+(outs.length?'<div class="grid">'+outs.map(function(b){return card(b,'out')}).join('')+'</div>':'<div class="empty">Brak wyjazdów dziś.</div>')+
