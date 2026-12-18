@@ -9,36 +9,38 @@
 <meta name="theme-color" content="#0d2a4f">
 <title>Klucze – Apartamenty Hetmańska</title>
 <style>
-:root{--bg:#0d2a4f;--card:#fff;--txt:#14213d;--muted:#6b7280;--gold:#e8c26a;--ok:#1f9d55;--warn:#e07b00;--red:#d64545}
+:root{--s:1;--bg:#0d2a4f;--card:#fff;--txt:#14213d;--muted:#6b7280;--gold:#e8c26a;--ok:#1f9d55;--warn:#e07b00;--red:#d64545}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#0d2a4f,#16467f);color:#fff;min-height:100vh;padding:env(safe-area-inset-top) 0 40px}
-header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px}
-h1{margin:0;font-size:30px;letter-spacing:.5px}h1 small{display:block;font-size:15px;color:var(--gold);font-weight:600;letter-spacing:3px}
-#clock{font-size:34px;font-weight:700;text-align:right}#date{font-size:16px;color:#cfe0ff;text-align:right}
-main{padding:0 20px;max-width:1100px;margin:0 auto}
-h2{font-size:22px;margin:26px 4px 12px;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
-.c{background:var(--card);color:var(--txt);border-radius:22px;padding:20px 22px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px}
-.apt{font-size:34px;font-weight:800;color:#0d2a4f}
-.guest{font-size:22px;font-weight:600}
-.row{display:flex;justify-content:space-between;align-items:center;font-size:18px;color:var(--muted)}
-.price{font-size:26px;font-weight:800;color:var(--txt)}
-.pay{font-size:15px;padding:4px 10px;border-radius:99px;background:#eef2f7;color:#334}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#0d2a4f,#16467f);color:#fff;min-height:100vh;padding:env(safe-area-inset-top) 0 calc(40px*var(--s))}
+header{display:flex;align-items:center;justify-content:space-between;padding:calc(18px*var(--s)) calc(24px*var(--s))}
+h1{margin:0;font-size:calc(30px*var(--s));letter-spacing:.5px}h1 small{display:block;font-size:calc(15px*var(--s));color:var(--gold);font-weight:600;letter-spacing:3px}
+#clock{font-size:calc(34px*var(--s));font-weight:700;text-align:right}#date{font-size:calc(16px*var(--s));color:#cfe0ff;text-align:right}
+main{padding:0 calc(20px*var(--s));max-width:1800px;margin:0 auto}
+h2{font-size:calc(22px*var(--s));margin:calc(26px*var(--s)) calc(4px*var(--s)) calc(12px*var(--s));color:var(--gold);text-transform:uppercase;letter-spacing:1.5px}
+#cols{display:flex;flex-direction:column}#cols>section{min-width:0}
+@media (orientation:landscape) and (min-width:800px){#cols{flex-direction:row;gap:calc(20px*var(--s));align-items:flex-start}#cols>section{flex:var(--n) 1 0;min-width:calc(300px*var(--s))}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(270px*var(--s))),1fr));gap:calc(16px*var(--s))}
+.c{background:var(--card);color:var(--txt);border-radius:calc(22px*var(--s));padding:calc(20px*var(--s)) calc(22px*var(--s));box-shadow:0 calc(8px*var(--s)) calc(24px*var(--s)) rgba(0,0,0,.25);display:flex;flex-direction:column;gap:calc(8px*var(--s))}
+.apt{font-size:calc(34px*var(--s));font-weight:800;color:#0d2a4f}
+.guest{font-size:calc(22px*var(--s));font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:calc(18px*var(--s));color:var(--muted)}
+.price{font-size:calc(26px*var(--s));font-weight:800;color:var(--txt)}
+.pay{font-size:calc(15px*var(--s));padding:calc(4px*var(--s)) calc(10px*var(--s));border-radius:99px;background:#eef2f7;color:#334}
 .pay.ok{background:#e3f6ea;color:#16703c}.pay.zal{background:#fff1dd;color:#8a4b00}.pay.no{background:#fde8e8;color:#9b1c1c}
-button{font:inherit;border:0;border-radius:16px;padding:18px;font-size:22px;font-weight:700;cursor:pointer;width:100%}
+button{font:inherit;border:0;border-radius:calc(16px*var(--s));padding:calc(18px*var(--s));font-size:calc(22px*var(--s));font-weight:700;cursor:pointer;width:100%}
 .give{background:linear-gradient(135deg,#2bb06a,#1a7f47);color:#fff}
 .ret{background:linear-gradient(135deg,#f39a2b,#d26a00);color:#fff}
-.done{background:#eef7f1;color:#16703c;font-size:18px;display:flex;justify-content:space-between;align-items:center;border-radius:16px;padding:14px 16px;font-weight:700}
-.done a{color:#9b1c1c;font-size:15px;text-decoration:underline;cursor:pointer;font-weight:600}
-.empty{color:#cfe0ff;font-size:18px;padding:8px 6px}
+.done{background:#eef7f1;color:#16703c;font-size:calc(18px*var(--s));display:flex;justify-content:space-between;align-items:center;border-radius:calc(16px*var(--s));padding:calc(14px*var(--s)) calc(16px*var(--s));font-weight:700}
+.done a{color:#9b1c1c;font-size:calc(15px*var(--s));text-decoration:underline;cursor:pointer;font-weight:600}
+.empty{color:#cfe0ff;font-size:calc(18px*var(--s));padding:calc(8px*var(--s)) calc(6px*var(--s))}
 .box{max-width:520px;margin:40px auto;background:#fff;color:var(--txt);border-radius:22px;padding:26px}
 .box h3{margin:0 0 12px;font-size:24px}.box p{color:var(--muted);font-size:16px}
 input,textarea{width:100%;font:inherit;font-size:18px;padding:14px;border:1px solid #cfd6e0;border-radius:12px;margin:6px 0 12px}
 textarea{min-height:120px;font-size:13px}
 .err{color:var(--red);font-size:16px;min-height:20px}
 #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#111c;color:#fff;padding:14px 22px;border-radius:14px;font-size:18px;display:none;z-index:9}
-.st{font-size:14px;color:#cfe0ff;padding:0 24px}
-.out{background:none;color:#cfe0ff;font-size:14px;width:auto;padding:6px 10px;text-decoration:underline}
+.st{font-size:calc(14px*var(--s));color:#cfe0ff;padding:0 calc(24px*var(--s))}
+.out{background:none;color:#cfe0ff;font-size:calc(14px*var(--s));width:auto;padding:calc(6px*var(--s)) calc(10px*var(--s));text-decoration:underline}
 </style>
 </head>
 <body>
@@ -79,10 +81,11 @@ function card(b,kind){var k=KEYS[key(b)]||{},p=b.payment||'Brak wpłaty',pc=p===
 function fdm(s){if(!s)return'';var p=s.split('-');return (+p[2])+'.'+p[1]}
 function render(){if(!fbUser)return;var t=ymd(new Date()),ins=[],outs=[],stay=[];BK.forEach(function(b){if(!b||!b.startDate)return;var kk=KEYS[key(b)]||{};if(b.startDate===t)ins.push(b);else if(b.endDate===t||(b.endDate<t&&kk.g&&!kk.r&&!b.checkedOut))outs.push(b);else if(b.startDate<t&&b.endDate>t)stay.push(b)});
  var srt=function(a,b){return String(a.apartment).localeCompare(String(b.apartment),'pl',{numeric:true})};ins.sort(srt);outs.sort(srt);stay.sort(srt);
- $('app').innerHTML='<h2>Dziś przyjeżdżają ('+ins.length+')</h2>'+(ins.length?'<div class="grid">'+ins.map(function(b){return card(b,'in')}).join('')+'</div>':'<div class="empty">Brak przyjazdów dziś.</div>')+
-  '<h2>Dziś wyjeżdżają ('+outs.length+')</h2>'+(outs.length?'<div class="grid">'+outs.map(function(b){return card(b,'out')}).join('')+'</div>':'<div class="empty">Brak wyjazdów dziś.</div>')+
-  '<h2>Teraz mieszkają ('+stay.length+')</h2>'+(stay.length?'<div class="grid">'+stay.map(function(b){return card(b,'stay')}).join('')+'</div>':'<div class="empty">Nikt.</div>')+
-  '<div style="text-align:center;margin-top:30px"><button class="out" onclick="logout()">Wyloguj tablet</button></div>'}
+ var sec=function(tt,L,kind,em){return '<section style="--n:'+Math.max(1,L.length)+'"><h2>'+tt+' ('+L.length+')</h2>'+(L.length?'<div class="grid">'+L.map(function(b){return card(b,kind)}).join('')+'</div>':'<div class="empty">'+em+'</div>')+'</section>'};
+ $('app').innerHTML='<div id="cols">'+sec('Dziś przyjeżdżają',ins,'in','Brak przyjazdów dziś.')+sec('Dziś wyjeżdżają',outs,'out','Brak wyjazdów dziś.')+sec('Teraz mieszkają',stay,'stay','Nikt.')+'</div>'+
+  '<div style="text-align:center;margin-top:30px"><button class="out" onclick="logout()">Wyloguj tablet</button></div>';fit()}
+function fit(){var R=document.documentElement,lo=innerWidth<600?0.8:0.5,v=1.25;R.style.setProperty('--s',v);while(v>lo&&R.scrollHeight>innerHeight+2){v=Math.round((v-0.05)*100)/100;R.style.setProperty('--s',v)}}
+var _fitT;addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(function(){if(fbUser)fit()},200)});
 function ntfy(txt){if(!cfg||!cfg.topic)return;try{fetch('https://ntfy.sh/'+encodeURIComponent(cfg.topic),{method:'POST',body:txt,headers:{'Title':'Klucze','Tags':'key'}}).catch(function(){})}catch(e){}}
 function save(k,f,val){var ref=col().doc('shortTermKeys');return fbDb.runTransaction(function(tx){return tx.get(ref).then(function(d){var m={};try{m=JSON.parse((d.data()||{}).v||'{}')}catch(e){}var o=m[k]||{};if(val==null)delete o[f];else o[f]=val;m[k]=o;tx.set(ref,{v:JSON.stringify(m),t:Date.now(),dev:'tablet'})})})}
 window.mark=function(enc,f){var k=decodeURIComponent(enc),now=Date.now(),a=k.split('|');save(k,f,now).then(function(){var t=(f==='g'?'🔑 Klucze WYDANE':'↩️ Klucze ODDANE')+' – '+short(a[0])+' – '+hm(now);toast(t);ntfy(t)},function(e){toast('❌ '+plErr(e))})};
