@@ -106,6 +106,14 @@ button:active{transform:scale(.96);filter:brightness(1.08)}
 .kCoinW .kB::after,.kCoinW .kF::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 4px #E3B44F,inset 0 0 0 6px #8a6420;background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,240,200,.35) 50%,rgba(255,255,255,0) 65%)}
 @keyframes kSpin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
 @media (max-width:700px){.kCoinW,.kCoinW .kCoin{width:60px;height:60px}}
+
+.stt{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tmr{font-variant-numeric:tabular-nums;background:rgba(255,255,255,.22);padding:2px 10px;border-radius:999px;white-space:nowrap;font-size:.95em}
+.tmr.soon{background:#ffd84a;color:#3a2a00}
+.tmr.over{background:#ff2d2d;color:#fff;animation:tmrBlink 1s steps(2,start) infinite;box-shadow:0 0 12px #ff2d2d}
+.tmr .bell{display:inline-block;animation:bellRing .6s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes tmrBlink{50%{background:#ffd400;color:#7a0000;box-shadow:0 0 18px #ffd400}}
+@keyframes bellRing{0%,100%{transform:rotate(0)}25%{transform:rotate(22deg)}75%{transform:rotate(-22deg)}}
 </style>
 </head>
 <body>
@@ -149,7 +157,7 @@ function card(b,kind){var k=KEYS[key(b)]||{},p=b.payment||'Brak wpłaty',pc=p===
  stt=k.r?'back':(k.g||kind==='stay'||kind==='out')?'with':'wait',
  late=stt==='with'&&new Date(b.endDate+'T'+(b.endTime||b.timeOut||'12:00'))<new Date(),
  h='<div class="c st-'+stt+(late?' late':'')+'" data-k="'+enc+'">'
- +'<div class="stt">'+(stt==='wait'?'⏳ Czeka na klucze':stt==='with'?'🔑 Klucze u gościa'+(k.g?' od '+hm(k.g):''):'✅ Klucze oddane '+hm(k.r))+'</div>'
+ +'<div class="stt"><span>'+(stt==='wait'?'⏳ Czeka na klucze':stt==='with'?'🔑 Klucze u gościa'+(k.g?' od '+hm(k.g):''):'✅ Klucze oddane '+hm(k.r))+'</span>'+(stt==='with'?'<span class="tmr" data-end="'+esc(b.endDate+'T'+(b.endTime||b.timeOut||'12:00'))+'" data-k="'+enc+'"></span>':'')+'</div>'
  +'<div class="apt">'+esc(short(b.apartment))+'</div><div class="guest">'+esc(b.guest||'?')+'</div><div class="row">'+(stt==='wait'?'<span class="price">'+money(b.price)+'</span>':'<span></span>')+'<span class="pay '+pc+'">'+esc(p)+'</span></div><div class="row dt"><span>'+esc(fdm(b.startDate))+' – '+esc(fdm(b.endDate))+'</span></div><div class="row tm"><span'+(kind==='in'?' class="hi"':'')+'>przyjazd <b>'+esc(b.startTime||b.timeIn||'—')+'</b></span><span'+(kind!=='in'?' class="hi"':'')+'>wyjazd <b>'+esc(b.endTime||b.timeOut||'—')+'</b></span></div>'+(late?'<div class="lateTxt">⏰ Po terminie – klucze nie oddane!</div>':'');
  if(stt==='wait')h+='<button class="give" onclick="mark(\''+enc+'\',\'g\')">🔑 Wydaj klucze</button>';
  else if(stt==='with')h+='<button class="ret" onclick="mark(\''+enc+'\',\'r\')">↩️ Przyjmij klucze</button>';
@@ -160,7 +168,7 @@ function render(){if(!fbUser)return;var t=ymd(new Date()),ins=[],outs=[],stay=[]
  var srt=function(a,b){return String(a.apartment).localeCompare(String(b.apartment),'pl',{numeric:true})};ins.sort(srt);outs.sort(srt);stay.sort(srt);
  var sec=function(tt,L,kind,em){return '<section style="--n:'+Math.max(1,L.length)+'"><h2>'+tt+' ('+L.length+')</h2>'+(L.length?'<div class="grid">'+L.map(function(b){return card(b,kind)}).join('')+'</div>':'<div class="empty">'+em+'</div>')+'</section>'};
  $('app').innerHTML='<div id="cols">'+sec('Dziś przyjeżdżają',ins,'in','Brak przyjazdów dziś.')+sec('Dziś wyjeżdżają',outs,'out','Brak wyjazdów dziś.')+sec('Teraz mieszkają',stay,'stay','Nikt.')+'</div>'+
-  '<div style="text-align:center;margin-top:30px"><button class="out" onclick="logout()">Wyloguj tablet</button></div>';fit();fxAfter()}
+  '<div style="text-align:center;margin-top:30px"><button class="out" onclick="logout()">Wyloguj tablet</button></div>';fit();fxAfter();tmrTick()}
 
 var AC=null,FLASH={},SEEN=null,FIRST=true;
 function ac(){try{if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}if(AC&&AC.state==='suspended')AC.resume()}catch(e){}return AC}
@@ -172,6 +180,7 @@ function chord(fs,t,d,type,vol){fs.forEach(function(f){tone(f,t,d,type,(vol||.18
 var SND={
  give:function(){jingle(0,7,.16);swoosh(0,true,.35,.22);[523.25,659.25,783.99,1046.5].forEach(function(f,i){tone(f,.08+i*.085,.4,'triangle',.3)});chord([1046.5,1318.5,1568,2093],.45,1.1,'sine',.26);jingle(.5,5,.1)},
  ret:function(){swoosh(0,false,.4,.25);jingle(.05,5,.13);[987.77,783.99,659.25,523.25].forEach(function(f,i){tone(f,.1+i*.1,.42,'triangle',.3)});chord([392,523.25,659.25,783.99],.5,1.2,'sine',.26);tone(130.81,.5,.6,'sine',.35)},
+ alarm:function(){for(var r=0;r<3;r++){tone(1568,r*.5,.35,'sine',.32);tone(2093,r*.5+.12,.45,'sine',.28);jingle(r*.5,3,.08)}},
  tap:function(){tone(1400,0,.07,'sine',.2);tone(2100,.02,.05,'sine',.1)},
  open:function(){tone(660,0,.09,'sine',.28);tone(990,.06,.14,'sine',.26);swoosh(0,true,.18,.12)},
  cancel:function(){tone(520,0,.1,'triangle',.22);tone(390,.08,.16,'triangle',.2)},
@@ -193,6 +202,10 @@ var _fitT;addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTime
 function ntfy(txt){if(!cfg||!cfg.topic)return;try{fetch('https://ntfy.sh/'+encodeURIComponent(cfg.topic),{method:'POST',body:txt,headers:{'Title':'Klucze','Tags':'key'}}).catch(function(){})}catch(e){}}
 function save(k,f,val){var ref=col().doc('shortTermKeys');return fbDb.runTransaction(function(tx){return tx.get(ref).then(function(d){var m={};try{m=JSON.parse((d.data()||{}).v||'{}')}catch(e){}var o=m[k]||{};if(val==null)delete o[f];else o[f]=val;m[k]=o;tx.set(ref,{v:JSON.stringify(m),t:Date.now(),dev:'tablet'})})})}
 
+
+var TMR_AL={};
+function tmrTick(){var now=Date.now();[].forEach.call(document.querySelectorAll('.tmr'),function(el){var e=new Date(el.getAttribute('data-end')).getTime();if(isNaN(e))return;var d=e-now,ab=Math.abs(d),dd=Math.floor(ab/864e5),hh=Math.floor(ab%864e5/36e5),mm=Math.floor(ab%36e5/6e4),ss=Math.floor(ab%6e4/1e3),p2=function(x){return String(x).padStart(2,'0')};var t=dd>0?dd+'d '+hh+'h '+p2(mm)+'m':hh+':'+p2(mm)+':'+p2(ss);if(d>=0){el.className='tmr'+(d<36e5?' soon':'');el.innerHTML='⏱ '+t}else{el.className='tmr over';el.innerHTML='<b class="bell">🔔</b> +'+t;var k=el.getAttribute('data-k'),last=TMR_AL[k]||0;if(now-last>9e5){TMR_AL[k]=now;try{SND.alarm()}catch(x){}}}})}
+setInterval(tmrTick,1000);
 function askBig(ic,title,sub,okTxt,okCol,fn){var o=document.getElementById('cfm');if(o)o.remove();o=document.createElement('div');o.id='cfm';o.innerHTML='<div class="cfBox"><div class="cfIcW"><span class="cfSp s1">✨</span><span class="cfSp s2">✦</span><span class="cfSp s3">✨</span><div class="cfIc">'+ic+'</div></div><div class="cfT">'+title+'</div><div class="cfS">'+sub+'</div><button class="cfOk" style="background:'+okCol+'">'+okTxt+'</button><button class="cfNo">✖ Anuluj</button></div>';document.body.appendChild(o);try{SND.open()}catch(e){}o.querySelector('.cfNo').onclick=function(){try{SND.cancel()}catch(e){}o.remove()};o.onclick=function(e){if(e.target===o)o.remove()};o.querySelector('.cfOk').onclick=function(){o.remove();fn()}}
 function bkOf(enc){var k=decodeURIComponent(enc),a=k.split('|');return {apt:short(a[0]),guest:a[2]||''}}
 window.mark=function(enc,f){var b=bkOf(enc),g=f==='g';askBig(g?'🔑':'↩️',(g?'Wydać klucze?':'Przyjąć klucze?'),'<b>'+esc(b.apt)+'</b><br>'+esc(b.guest),g?'✔ TAK, WYDAJĘ':'✔ TAK, PRZYJMUJĘ',g?'#2E9D3A':'#F07C1E',function(){markDo(enc,f)})};
