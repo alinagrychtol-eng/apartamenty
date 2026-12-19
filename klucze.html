@@ -7,6 +7,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Klucze">
 <meta name="theme-color" content="#0d2a4f">
+<link rel="manifest" href="klucze.webmanifest">
+<link rel="icon" href="klucze-192.png">
+<link rel="apple-touch-icon" href="klucze-192.png">
 <title>Klucze – Apartamenty Hetmańska</title>
 <style>
 :root{--s:1;--bg:#0d2a4f;--card:#fff;--txt:#14213d;--muted:#6b7280;--gold:#e8c26a;--ok:#1f9d55;--warn:#e07b00;--red:#d64545}
@@ -177,5 +180,6 @@ cfg=readCfg();
 if(!cfg||!cfg.fb)screenNoCfg();else fbLoad().then(function(){if(!firebase.apps.length)firebase.initializeApp(cfg.fb);fbDb=firebase.firestore();firebase.auth().onAuthStateChanged(function(u){fbUser=u;if(u)start();else{unsub.forEach(function(x){x()});unsub=[];$('st').textContent='';screenLogin()}})},function(e){$('app').innerHTML='<div class="box"><h3>Brak internetu</h3><p>'+esc(e)+'</p></div>'});
 setInterval(function(){if(fbUser)render()},60000);
 </script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){})</script>
 </body>
 </html>
