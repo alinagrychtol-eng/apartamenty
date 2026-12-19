@@ -110,17 +110,32 @@ button:active{transform:scale(.96);filter:brightness(1.08)}
 .stt{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .c{position:relative}
 .tmr{position:absolute;right:calc(14px*var(--s));top:calc(46px*var(--s));width:min(calc(140px*var(--s)),35%);container-type:inline-size;text-align:center;font-variant-numeric:tabular-nums;z-index:2}
-.tmr svg{width:80%;height:auto;aspect-ratio:1;display:block;margin:0 auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.tmr .tw{position:relative;width:80%;margin:0 auto;aspect-ratio:1}
+.tmr .tcl svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
+.tmr .tdec{position:absolute;left:-17.86%;top:-17.86%;width:135.7%;height:135.7%;overflow:visible;pointer-events:none}
+@keyframes prFall{0%{transform:translateY(-10px);opacity:0}15%{opacity:1}100%{transform:translateY(120px);opacity:0}}
+@keyframes prLeaf{0%{transform:translate(0,-10px) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(30px,120px) rotate(300deg);opacity:0}}
+@keyframes prSpin{to{transform:rotate(360deg)}}
+@keyframes prSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.prSf{animation:prFall 5s linear infinite}.prLf{animation:prLeaf 6s linear infinite}
+.prRays{transform-origin:95px 95px;animation:prSpin 30s linear infinite}
+.prSw{transform-origin:95px 170px;animation:prSway 4s ease-in-out infinite}
 .tmr .tl{display:block;line-height:1.1;font-weight:900;font-size:min(calc(19px*var(--s)),14.5cqw);color:#14213d;margin-top:2px;white-space:nowrap}
 .tmr .tc{display:block;line-height:1.1;font-size:min(calc(13px*var(--s)),10cqw);color:#6b7280}
 .tmr.soon .tl{color:#c27c00}
 .tmr.over .tl{color:#fff;background:#ff2d2d;border-radius:999px;padding:1px 6px;animation:tmrBlink 1s steps(2,start) infinite}
 .tmr.over .tc{color:#d64545;font-weight:800}
-.tmr.over svg{animation:tmrShake 1s ease-in-out infinite}
+.tmr.over .tw{animation:tmrShake 1s ease-in-out infinite}
 .tmr .bell{position:absolute;left:0;top:-6px;font-size:calc(34px*var(--s));animation:bellRing .6s ease-in-out infinite;transform-origin:50% 10%;filter:drop-shadow(0 0 6px #ffd400)}
 @keyframes tmrShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-3deg)}}
 @keyframes tmrBlink{50%{background:#ffd400;color:#7a0000}}
 @keyframes bellRing{0%,100%{transform:rotate(0)}25%{transform:rotate(22deg)}75%{transform:rotate(-22deg)}}
+
+.prLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.prLayer span{position:absolute;top:-40px;animation-name:prDrop;animation-timing-function:linear;animation-fill-mode:both;text-shadow:0 0 4px #6fa8ff,0 0 8px rgba(120,170,255,.7)}
+.prLayer .prO{animation-name:prDrop2}
+@keyframes prDrop{0%{transform:translate(0,0);opacity:0}8%{opacity:.95}100%{transform:translate(var(--dx),110vh);opacity:.7}}
+@keyframes prDrop2{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}50%{transform:translate(calc(var(--dx)*-.5),55vh) rotate(180deg)}100%{transform:translate(var(--dx),110vh) rotate(360deg);opacity:.8}}
 </style>
 </head>
 <body>
@@ -211,6 +226,30 @@ function save(k,f,val){var ref=col().doc('shortTermKeys');return fbDb.runTransac
 
 
 var TMR_AL={};
+function flake(x,d,s){return '<g class="prSf" style="animation-delay:'+d+'s"><text x="'+x+'" y="10" font-size="'+s+'" fill="#cfe8ff">❄</text></g>'}
+function leafF(x,d,c){return '<g class="prLf" style="animation-delay:'+d+'s"><path transform="translate('+x+',8) scale(.9)" d="M0 0 C6 -6 14 -2 14 6 C8 8 2 6 0 0 Z" fill="'+c+'"/></g>'}
+var ZIMA='<defs><linearGradient id="prIce" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#a9d8ff"/></linearGradient></defs>'
+ +'<g transform="translate(95 40) scale(.9 .62) translate(-95 -40)"><path d="M30 70 C30 40 55 22 95 22 C135 22 160 40 160 70 C152 60 146 66 140 58 C132 66 124 54 116 60 C108 52 100 60 92 54 C84 62 76 52 68 60 C60 54 52 64 44 58 C40 66 34 62 30 70 Z" fill="#fff" stroke="#d6ecff" stroke-width="1.5"/>'
+ +'<path d="M46 60 L49 80 L52 60 M66 59 L70 88 L74 58 M90 55 L93 74 L96 55 M113 59 L117 92 L121 58 M136 60 L139 78 L142 60" fill="url(#prIce)" stroke="#bfe3ff" stroke-width="1"/></g>'
+ +flake(20,0,14)+flake(160,1.6,12)+flake(60,3,10)+flake(130,2.2,16)+flake(95,4,11);
+var LATO='<g class="prRays">'+(function(){var r='';for(var i=0;i<16;i++){r+='<path d="M95 0 L101 22 L89 22 Z" fill="#FFC93C" opacity=".9" transform="rotate('+(i*22.5)+' 95 95)"/>'}return r})()+'</g>'
+ +'<circle cx="160" cy="26" r="16" fill="#FFD84A" stroke="#F5A623" stroke-width="3"/><text x="149" y="32" font-size="15">😎</text>';
+var JESIEN='<path d="M18 176 C40 150 60 168 80 182" fill="none" stroke="#7a4b1e" stroke-width="3"/>'
+ +'<path transform="translate(14,150) rotate(-20)" d="M0 0 C10 -12 26 -6 26 10 C14 14 4 10 0 0 Z" fill="#e8590c"/>'
+ +'<path transform="translate(150,152) rotate(30)" d="M0 0 C10 -12 26 -6 26 10 C14 14 4 10 0 0 Z" fill="#c92a2a"/>'
+ +'<path transform="translate(160,168) rotate(-10)" d="M0 0 C8 -10 20 -5 20 8 C11 11 3 8 0 0 Z" fill="#f59f00"/>'
+ +'<text x="4" y="40" font-size="22">🍁</text><text x="158" y="44" font-size="18">🍂</text>'
+ +leafF(40,0,'#e8590c')+leafF(120,2,'#f59f00')+leafF(80,4,'#c92a2a');
+var WIOSNA='<g class="prSw"><path d="M20 182 C50 150 70 170 95 176 C120 170 140 150 170 182" fill="none" stroke="#2f9e44" stroke-width="3"/>'
+ +'<path transform="translate(40,160) rotate(-30)" d="M0 0 C8 -10 22 -6 22 6 C12 10 4 8 0 0 Z" fill="#51cf66"/>'
+ +'<path transform="translate(140,160) rotate(200)" d="M0 0 C8 -10 22 -6 22 6 C12 10 4 8 0 0 Z" fill="#51cf66"/></g>'
+ +'<text x="6" y="182" font-size="22">🌷</text><text x="160" y="182" font-size="22">🌸</text><text x="4" y="36" font-size="18">🌼</text><text x="164" y="34" font-size="16">🦋</text>';
+function seasonDec(){var m=new Date().getMonth();return m===11||m<2?ZIMA:m<5?WIOSNA:m<8?LATO:JESIEN}
+
+function seasonShow(){try{var m=new Date().getMonth(),Z=m===11||m<2,W=m>=2&&m<5,L=m>=5&&m<8,E=['❄','❅','❆','❄'],c='#e8f4ff';if(W){E=['🌸','🌼','🌷','🦋','🌸']}else if(L){E=['☀️','✨','🦋','🌻','✨']}else if(!Z){E=['🍁','🍂','🍁','🍃']}
+ var box=document.createElement('div');box.className='prLayer';var n=Z?40:22;for(var i=0;i<n;i++){var e=document.createElement('span');e.textContent=E[i%E.length];var sz=Z?(10+Math.random()*22):(16+Math.random()*18),dur=7+Math.random()*7;e.style.cssText='left:'+(Math.random()*100)+'vw;font-size:'+sz+'px;animation-duration:'+dur+'s;animation-delay:'+(Math.random()*5)+'s;color:'+c+';--dx:'+((Math.random()*2-1)*(Z?60:160))+'px';e.className=Z?'prS':'prO';box.appendChild(e)}
+ document.body.appendChild(box);setTimeout(function(){box.remove()},20000)}catch(x){}}
+setTimeout(seasonShow,4000);setInterval(seasonShow,10*60*1000);
 function tmrSvg(fr,over,sec){var R=29,C=2*Math.PI*R,col=over?'#ff3b3b':fr>.9?'#ffb020':'#3ddc84',ticks='';for(var i=0;i<12;i++){var a=i*Math.PI/6,q=i%3===0,x1=32+Math.sin(a)*25,y1=32-Math.cos(a)*25,x2=32+Math.sin(a)*(q?20.5:22.5),y2=32-Math.cos(a)*(q?20.5:22.5);ticks+='<line x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'" x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'" stroke="url(#tmG)" stroke-width="'+(q?2.2:1)+'" stroke-linecap="round"/>'}
  var f=Math.min(1,Math.max(0,fr)),ha=f*360,sa=sec*6;
  return '<svg viewBox="0 0 64 64"><defs><linearGradient id="tmG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D98B"/><stop offset=".5" stop-color="#E3B44F"/><stop offset="1" stop-color="#B8862B"/></linearGradient><radialGradient id="tmD" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#2a5d9e"/><stop offset="1" stop-color="#0c2650"/></radialGradient><radialGradient id="tmDr" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#b3262e"/><stop offset="1" stop-color="#4a0a10"/></radialGradient></defs>'
@@ -222,7 +261,7 @@ function tmrSvg(fr,over,sec){var R=29,C=2*Math.PI*R,col=over?'#ff3b3b':fr>.9?'#f
  +'<line x1="32" y1="37" x2="32" y2="9" stroke="#ff4d4d" stroke-width=".9" stroke-linecap="round" transform="rotate('+sa+' 32 32)"/>'
  +'<circle cx="32" cy="32" r="2.4" fill="url(#tmG)" stroke="#5a3d0c" stroke-width=".5"/><ellipse cx="25" cy="17" rx="13" ry="6" fill="rgba(255,255,255,.10)" transform="rotate(-25 25 17)"/></svg>'}
 function tmrTick(){var now=Date.now();[].forEach.call(document.querySelectorAll('.tmr'),function(el){var e=new Date(el.getAttribute('data-end')).getTime(),st=new Date(el.getAttribute('data-st')).getTime();if(isNaN(e))return;var d=e-now,ab=Math.abs(d),dd=Math.floor(ab/864e5),hh=Math.floor(ab%864e5/36e5),mm=Math.floor(ab%36e5/6e4),ss=Math.floor(ab%6e4/1e3),p2=function(x){return String(x).padStart(2,'0')};var t=dd>0?dd+'d '+hh+'h '+p2(mm)+'m':hh+':'+p2(mm)+':'+p2(ss),over=d<0,fr=isNaN(st)||e<=st?0:(now-st)/(e-st),sec=new Date().getSeconds();
- el.className='tmr'+(over?' over':d<36e5?' soon':'');el.innerHTML=(over?'<b class="bell">🔔</b>':'')+tmrSvg(fr,over,sec)+'<span class="tl">'+(over?'+'+t:t)+'</span><span class="tc">'+(over?'po terminie':'do wyjazdu')+'</span>';
+ el.className='tmr'+(over?' over':d<36e5?' soon':'');if(!el._ok){el.innerHTML='<b class="bell">🔔</b><div class="tw"><div class="tcl"></div><svg class="tdec" viewBox="0 0 190 190">'+seasonDec()+'</svg></div><span class="tl"></span><span class="tc"></span>';el._ok=1}var q=function(c){return el.querySelector(c)};q('.bell').style.display=over?'':'none';q('.tcl').innerHTML=tmrSvg(fr,over,sec);q('.tl').textContent=over?'+'+t:t;q('.tc').textContent=over?'po terminie':'do wyjazdu';
  try{var cc=el.parentNode,rr=cc&&cc.querySelector('.row.tm');if(rr){rr.style.marginTop='';var gp=el.getBoundingClientRect().bottom+8-rr.getBoundingClientRect().top;if(gp>0)rr.style.marginTop=gp+'px'}}catch(x){}
  if(over){var k=el.getAttribute('data-k'),last=TMR_AL[k]||0;if(now-last>9e5){TMR_AL[k]=now;try{SND.alarm()}catch(x){}}}})}
 setInterval(tmrTick,1000);
