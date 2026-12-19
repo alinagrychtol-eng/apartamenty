@@ -109,10 +109,10 @@ button:active{transform:scale(.96);filter:brightness(1.08)}
 
 .stt{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .c{position:relative}
-.tmr{position:absolute;right:calc(14px*var(--s));top:calc(50px*var(--s));width:min(calc(150px*var(--s)),36%);container-type:inline-size;text-align:center;font-variant-numeric:tabular-nums;z-index:2}
+.tmr{position:absolute;right:calc(14px*var(--s));top:calc(46px*var(--s));width:min(calc(140px*var(--s)),35%);container-type:inline-size;text-align:center;font-variant-numeric:tabular-nums;z-index:2}
 .tmr svg{width:80%;height:auto;aspect-ratio:1;display:block;margin:0 auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))}
-.tmr .tl{display:block;font-weight:900;font-size:min(calc(19px*var(--s)),14.5cqw);color:#14213d;margin-top:2px;white-space:nowrap}
-.tmr .tc{display:block;font-size:min(calc(13px*var(--s)),10cqw);color:#6b7280}
+.tmr .tl{display:block;line-height:1.1;font-weight:900;font-size:min(calc(19px*var(--s)),14.5cqw);color:#14213d;margin-top:2px;white-space:nowrap}
+.tmr .tc{display:block;line-height:1.1;font-size:min(calc(13px*var(--s)),10cqw);color:#6b7280}
 .tmr.soon .tl{color:#c27c00}
 .tmr.over .tl{color:#fff;background:#ff2d2d;border-radius:999px;padding:1px 6px;animation:tmrBlink 1s steps(2,start) infinite}
 .tmr.over .tc{color:#d64545;font-weight:800}
@@ -223,6 +223,7 @@ function tmrSvg(fr,over,sec){var R=29,C=2*Math.PI*R,col=over?'#ff3b3b':fr>.9?'#f
  +'<circle cx="32" cy="32" r="2.4" fill="url(#tmG)" stroke="#5a3d0c" stroke-width=".5"/><ellipse cx="25" cy="17" rx="13" ry="6" fill="rgba(255,255,255,.10)" transform="rotate(-25 25 17)"/></svg>'}
 function tmrTick(){var now=Date.now();[].forEach.call(document.querySelectorAll('.tmr'),function(el){var e=new Date(el.getAttribute('data-end')).getTime(),st=new Date(el.getAttribute('data-st')).getTime();if(isNaN(e))return;var d=e-now,ab=Math.abs(d),dd=Math.floor(ab/864e5),hh=Math.floor(ab%864e5/36e5),mm=Math.floor(ab%36e5/6e4),ss=Math.floor(ab%6e4/1e3),p2=function(x){return String(x).padStart(2,'0')};var t=dd>0?dd+'d '+hh+'h '+p2(mm)+'m':hh+':'+p2(mm)+':'+p2(ss),over=d<0,fr=isNaN(st)||e<=st?0:(now-st)/(e-st),sec=new Date().getSeconds();
  el.className='tmr'+(over?' over':d<36e5?' soon':'');el.innerHTML=(over?'<b class="bell">🔔</b>':'')+tmrSvg(fr,over,sec)+'<span class="tl">'+(over?'+'+t:t)+'</span><span class="tc">'+(over?'po terminie':'do wyjazdu')+'</span>';
+ try{var cc=el.parentNode,rr=cc&&cc.querySelector('.row.tm');if(rr){rr.style.marginTop='';var gp=el.getBoundingClientRect().bottom+8-rr.getBoundingClientRect().top;if(gp>0)rr.style.marginTop=gp+'px'}}catch(x){}
  if(over){var k=el.getAttribute('data-k'),last=TMR_AL[k]||0;if(now-last>9e5){TMR_AL[k]=now;try{SND.alarm()}catch(x){}}}})}
 setInterval(tmrTick,1000);
 function askBig(ic,title,sub,okTxt,okCol,fn){var o=document.getElementById('cfm');if(o)o.remove();o=document.createElement('div');o.id='cfm';o.innerHTML='<div class="cfBox"><div class="cfIcW"><span class="cfSp s1">✨</span><span class="cfSp s2">✦</span><span class="cfSp s3">✨</span><div class="cfIc">'+ic+'</div></div><div class="cfT">'+title+'</div><div class="cfS">'+sub+'</div><button class="cfOk" style="background:'+okCol+'">'+okTxt+'</button><button class="cfNo">✖ Anuluj</button></div>';document.body.appendChild(o);try{SND.open()}catch(e){}o.querySelector('.cfNo').onclick=function(){try{SND.cancel()}catch(e){}o.remove()};o.onclick=function(e){if(e.target===o)o.remove()};o.querySelector('.cfOk').onclick=function(){o.remove();fn()}}
