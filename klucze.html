@@ -88,6 +88,14 @@ button:active{transform:scale(.96);filter:brightness(1.08)}
 .kT3{color:#fff;font-weight:800;font-size:18px;margin-top:2px}
 
 @media (max-width:700px){header{flex-wrap:wrap;gap:8px;padding:14px}.kCoin,.kLogo{width:60px;height:60px}.kT1{font-size:11px;letter-spacing:.35em}.kT2{font-size:28px}.kT3{font-size:15px}#clock{font-size:24px}header>div:last-child{margin-left:auto}.box{margin:20px 12px;padding:20px}}
+
+#cfm .cfIcW{position:relative;display:inline-block;perspective:600px;padding:6px 26px}
+#cfm .cfIc{display:inline-block;font-size:84px;transform-style:preserve-3d;animation:cfSpin 2.6s linear infinite,cfBling 1.3s ease-in-out infinite}
+@keyframes cfSpin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+@keyframes cfBling{0%,100%{filter:drop-shadow(0 0 4px rgba(255,200,40,.6)) brightness(1)}45%{filter:drop-shadow(0 0 10px #ffd84a) drop-shadow(0 0 22px rgba(255,215,0,.9)) brightness(1.35) saturate(1.3)}50%{filter:drop-shadow(0 0 18px #fff6c0) drop-shadow(0 0 36px #ffd700) brightness(1.9) saturate(1.5)}58%{filter:drop-shadow(0 0 8px #ffd84a) brightness(1.2)}}
+#cfm .cfSp{position:absolute;color:#ffd84a;font-size:26px;opacity:0;text-shadow:0 0 8px #fff3a0,0 0 16px #ffd700;animation:cfTw 1.3s ease-in-out infinite}
+#cfm .cfSp.s1{left:0;top:4px}#cfm .cfSp.s2{right:2px;top:26px;font-size:30px;animation-delay:.45s}#cfm .cfSp.s3{right:14px;bottom:2px;font-size:20px;animation-delay:.85s}
+@keyframes cfTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(90deg)}}
 </style>
 </head>
 <body>
@@ -175,7 +183,7 @@ var _fitT;addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTime
 function ntfy(txt){if(!cfg||!cfg.topic)return;try{fetch('https://ntfy.sh/'+encodeURIComponent(cfg.topic),{method:'POST',body:txt,headers:{'Title':'Klucze','Tags':'key'}}).catch(function(){})}catch(e){}}
 function save(k,f,val){var ref=col().doc('shortTermKeys');return fbDb.runTransaction(function(tx){return tx.get(ref).then(function(d){var m={};try{m=JSON.parse((d.data()||{}).v||'{}')}catch(e){}var o=m[k]||{};if(val==null)delete o[f];else o[f]=val;m[k]=o;tx.set(ref,{v:JSON.stringify(m),t:Date.now(),dev:'tablet'})})})}
 
-function askBig(ic,title,sub,okTxt,okCol,fn){var o=document.getElementById('cfm');if(o)o.remove();o=document.createElement('div');o.id='cfm';o.innerHTML='<div class="cfBox"><div class="cfIc">'+ic+'</div><div class="cfT">'+title+'</div><div class="cfS">'+sub+'</div><button class="cfOk" style="background:'+okCol+'">'+okTxt+'</button><button class="cfNo">✖ Anuluj</button></div>';document.body.appendChild(o);try{SND.open()}catch(e){}o.querySelector('.cfNo').onclick=function(){try{SND.cancel()}catch(e){}o.remove()};o.onclick=function(e){if(e.target===o)o.remove()};o.querySelector('.cfOk').onclick=function(){o.remove();fn()}}
+function askBig(ic,title,sub,okTxt,okCol,fn){var o=document.getElementById('cfm');if(o)o.remove();o=document.createElement('div');o.id='cfm';o.innerHTML='<div class="cfBox"><div class="cfIcW"><span class="cfSp s1">✨</span><span class="cfSp s2">✦</span><span class="cfSp s3">✨</span><div class="cfIc">'+ic+'</div></div><div class="cfT">'+title+'</div><div class="cfS">'+sub+'</div><button class="cfOk" style="background:'+okCol+'">'+okTxt+'</button><button class="cfNo">✖ Anuluj</button></div>';document.body.appendChild(o);try{SND.open()}catch(e){}o.querySelector('.cfNo').onclick=function(){try{SND.cancel()}catch(e){}o.remove()};o.onclick=function(e){if(e.target===o)o.remove()};o.querySelector('.cfOk').onclick=function(){o.remove();fn()}}
 function bkOf(enc){var k=decodeURIComponent(enc),a=k.split('|');return {apt:short(a[0]),guest:a[2]||''}}
 window.mark=function(enc,f){var b=bkOf(enc),g=f==='g';askBig(g?'🔑':'↩️',(g?'Wydać klucze?':'Przyjąć klucze?'),'<b>'+esc(b.apt)+'</b><br>'+esc(b.guest),g?'✔ TAK, WYDAJĘ':'✔ TAK, PRZYJMUJĘ',g?'#2E9D3A':'#F07C1E',function(){markDo(enc,f)})};
 window.undo=function(enc,f){var b=bkOf(enc);askBig('⚠️','Cofnąć '+(f==='g'?'wydanie':'oddanie')+' kluczy?','<b>'+esc(b.apt)+'</b><br>'+esc(b.guest),'✔ TAK, COFNIJ','#D93025',function(){undoDo(enc,f)})};
