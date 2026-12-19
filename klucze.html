@@ -133,7 +133,7 @@ button:active{transform:scale(.96);filter:brightness(1.08)}
 
 .prLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
 .prLayer span{position:absolute;top:-40px;animation-name:prDrop;animation-timing-function:linear;animation-fill-mode:both;text-shadow:0 0 4px #6fa8ff,0 0 8px rgba(120,170,255,.7)}
-.prLayer .prO{animation-name:prDrop2}
+.prLayer .prO{animation-name:prDrop2;text-shadow:0 2px 4px rgba(0,0,0,.25)}
 @keyframes prDrop{0%{transform:translate(0,0);opacity:0}8%{opacity:.95}100%{transform:translate(var(--dx),110vh);opacity:.7}}
 @keyframes prDrop2{0%{transform:translate(0,0) rotate(0);opacity:0}8%{opacity:1}50%{transform:translate(calc(var(--dx)*-.5),55vh) rotate(180deg)}100%{transform:translate(var(--dx),110vh) rotate(360deg);opacity:.8}}
 </style>
