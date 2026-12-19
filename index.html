@@ -270,6 +270,9 @@ html.dark .aiBox{background:#16233A;border-color:#2C4563}html.dark .aiBox summar
 
 .coinS{width:calc(212px*var(--cs,1));height:calc(212px*var(--cs,1));display:flex;align-items:center;justify-content:center;flex:none}
 .coinS>.coinW{flex:none;scale:var(--cs,1)}
+
+.lkBio{font-size:18px!important;padding:16px 22px!important;min-height:58px;border-radius:18px!important}
+.lkHint{margin-top:10px;font-size:14px;font-weight:700;opacity:.85;text-align:center;min-height:20px}
 </style>
 </head>
 <body>
@@ -277,7 +280,7 @@ html.dark .aiBox{background:#16233A;border-color:#2C4563}html.dark .aiBox summar
 <svg viewBox="0 0 200 200" class="lkLogo" aria-hidden="true"><defs><linearGradient id="lkG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D98B"/><stop offset=".5" stop-color="#E3B44F"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs><circle cx="100" cy="100" r="88" fill="none" stroke="url(#lkG)" stroke-width="4"/><path d="M44 140 L74 58 L104 140 M56 112 L92 112" fill="none" stroke="url(#lkG)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M158 78 A32 32 0 1 0 156 124 L156 104 L134 104" fill="none" stroke="url(#lkG)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M62 44 L100 22 L138 44" fill="none" stroke="url(#lkG)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <div class="lkT">Podaj PIN</div><div class="lkDots" id="lkDots"><i></i><i></i><i></i><i></i></div>
 <div class="lkPad" id="lkPad"></div>
-<button type="button" id="lkBio" class="lkBio" onclick="lockBio()" style="display:none"><span>☺︎</span> Odblokuj Face ID / Touch ID</button></div></div>
+<button type="button" id="lkBio" class="lkBio" onclick="lockBio()" style="display:none"><span>☺︎</span> Odblokuj Face ID / Touch ID</button><div id="lkHint" class="lkHint"></div></div></div>
 <div id="actOv" class="actOv" onclick="if(event.target===this)actClose()"><div class="actSheet"><div class="actTitle" id="actTitle"></div><div id="actBody"></div><button type="button" class="actCancel" onclick="actClose()">Anuluj</button></div></div>
 <div id="talkOv" class="talkOv"><div class="tkTop"><span id="tkStep" class="tkStep"></span><button type="button" class="tkX" onclick="talkStop()">Zakończ</button></div>
 <div class="tkQ" id="tkQ"></div><div class="tkA" id="tkA"></div>
@@ -471,7 +474,8 @@ function lkInfo(){var o=lkGet(),el=$('lkInfo');if(!el)return;el.innerHTML=o.pin?
 function lkDots(){var d=$('lkDots').children;for(var i=0;i<4;i++)d[i].classList.toggle('on',i<lkBuf.length)}
 function lkShake(){var d=$('lkDots');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');SFX('warn')}
 function lkPadBuild(){var h='';['1','2','3','4','5','6','7','8','9','',''+0,'⌫'].forEach(function(k){h+=k===''?'<span></span>':'<button type="button" class="lkKey" data-k="'+k+'">'+k+'</button>'});$('lkPad').innerHTML=h;$('lkPad').onclick=function(e){var b=e.target.closest('.lkKey');if(!b)return;var k=b.dataset.k;if(k==='⌫')lkBuf=lkBuf.slice(0,-1);else if(lkBuf.length<4)lkBuf+=k;lkDots();if(lkBuf.length===4)setTimeout(lkEnter,120)}}
-function lkShow(mode,title){lkMode=mode;lkBuf='';lkDots();document.querySelector('.lkT').textContent=title||'Podaj PIN';var o=lkGet();$('lkBio').style.display=(mode==='unlock'&&o.cred)?'':'none';$('lock').classList.toggle('setup',mode!=='unlock');$('lock').style.display='flex';document.body.classList.add('noscroll')}
+function lkShow(mode,title){lkMode=mode;lkBuf='';lkDots();document.querySelector('.lkT').textContent=title||'Podaj PIN';var o=lkGet();$('lkBio').style.display=(mode==='unlock'&&o.cred)?'':'none';var lh=$('lkHint');if(lh)lh.textContent=(mode==='unlock'&&o.cred)?'Dotknij ekranu, aby użyć Face ID':'';$('lock').classList.toggle('setup',mode!=='unlock');$('lock').style.display='flex';document.body.classList.add('noscroll')}
+document.addEventListener('click',function(e){var L=$('lock');if(!L||L.style.display==='none'||lkMode!=='unlock')return;if(e.target.closest&&e.target.closest('#lkPad,#lkBio'))return;if(lkGet().cred)lockBio()});
 function lkHide(){$('lock').style.display='none';document.body.classList.remove('noscroll')}
 function lkEnter(){var v=lkBuf,o=lkGet();
  if(lkMode==='unlock'){lkHash(v).then(function(h){if(h===o.pin){SFX('ok');lkHide()}else{lkBuf='';lkDots();lkShake()}})}
@@ -482,7 +486,7 @@ window.lockOff=function(){var o=lkGet();if(!o.pin){toast('Blokada już wyłączo
 window.lockSetBio=function(){var o=lkGet();if(!o.pin){alert('Najpierw ustaw PIN – będzie zapasowy, gdyby Face ID nie zadziałało.');lockSetPin();return}
  if(!window.PublicKeyCredential||!navigator.credentials){alert('Ten telefon nie obsługuje Face ID w aplikacji. Zostaje PIN.');return}
  navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:'Apartamenty Hetmańska'},user:{id:rnd(16),name:'Apartamenty Hetmanska',displayName:'Apartamenty Hetmańska'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},timeout:60000,attestation:'none'}}).then(function(c){o.cred=b64(c.rawId);lkSet(o);toast('Face ID / Touch ID włączone ✓')},function(e){alert('Nie udało się włączyć Face ID ('+(e&&e.name||'błąd')+'). Zostaje PIN.')})};
-window.lockBio=function(){var o=lkGet();if(!o.cred||!navigator.credentials)return;navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(o.cred)}],userVerification:'required',timeout:60000}}).then(function(){SFX('ok');lkHide()},function(){})};
+var lkBioBusy=false;window.lockBio=function(){var o=lkGet();if(!o.cred||!navigator.credentials||lkBioBusy)return;lkBioBusy=true;var h=$('lkHint');if(h)h.textContent='Patrz na telefon…';navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:'public-key',id:unb64(o.cred)}],userVerification:'required',timeout:60000}}).then(function(){lkBioBusy=false;SFX('ok');lkHide()},function(e){lkBioBusy=false;if(h)h.textContent=(e&&e.name==='NotAllowedError')?'Dotknij przycisku Face ID poniżej albo wpisz PIN':'Face ID nie zadziałał – dotknij ponownie albo wpisz PIN'})};
 function lkNeed(){var o=lkGet();return !!o.pin}
 document.addEventListener('visibilitychange',function(){if(document.hidden)lkHidden=Date.now();else if(lkNeed()&&lkHidden&&Date.now()-lkHidden>60000&&$('lock').style.display==='none'){lkShow('unlock')}});
 /* ===== ARKUSZ AKCJI (przytrzymaj kafelek) ===== */
@@ -782,7 +786,7 @@ window.openPay=function(){var L=payList(),h='';$('fullTitle').textContent='Do za
  $('fullBody').innerHTML=h;$('fullOv').classList.add('show');document.body.classList.add('noscroll')};
 window.setPaid=function(r){var arr=r[0]==='b'?bookings:history,b=arr[+r.slice(1)];if(!b)return;b.payment='Opłacone';if(b.status)b.status='Opłacone';save();toast('Zapisano: opłacone ✓');renderBookings();openPay()};
 ['gesturestart','gesturechange','gestureend'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
-function splashMusic(){try{if(localStorage.getItem('shortTermSound')==='off')return}catch(e){}var C=window.AudioContext||window.webkitAudioContext;if(!C)return;var x=splashMusic.c||(splashMusic.c=new C());if(x.state==='suspended'){x.resume();if(x.state==='suspended')return false}
+function splashMusic(){try{if(localStorage.getItem('shortTermSound')==='off')return}catch(e){}var C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{if(navigator.audioSession){navigator.audioSession.type='playback';setTimeout(function(){try{navigator.audioSession.type='auto'}catch(e){}},8000)}}catch(e){}var x=splashMusic.c||(splashMusic.c=new C());if(x.state==='suspended'){x.resume();if(x.state==='suspended')return false}
  var T0=x.currentTime+.03,out=x.createGain();out.gain.value=.55;var comp=x.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;out.connect(comp);comp.connect(x.destination);
  var rv=x.createConvolver(),RL=Math.floor(x.sampleRate*1.6),ir=x.createBuffer(2,RL,x.sampleRate);for(var c=0;c<2;c++){var d=ir.getChannelData(c);for(var k=0;k<RL;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/RL,3)}rv.buffer=ir;var wet=x.createGain();wet.gain.value=.22;rv.connect(wet);wet.connect(out);
  var nz=x.createBuffer(1,x.sampleRate,x.sampleRate),nd=nz.getChannelData(0);for(var k=0;k<nd.length;k++)nd[k]=Math.random()*2-1;
@@ -802,7 +806,7 @@ function splashMusic(){try{if(localStorage.getItem('shortTermSound')==='off')ret
  kick(S+8*B);snare(S+8*B,.16);
  [[587.33,S+B*0],[739.99,S+B*1],[880,S+B*2.5],[987.77,S+B*4],[880,S+B*5],[739.99,S+B*6],[659.25,S+B*7],[587.33,S+B*8]].forEach(function(n,q){tone(n[0],n[1],q===7?2.2:.55,.045,'triangle',.02)});
  return true}
-window.splashEnd=function(){var sp=document.getElementById('splash');if(!sp||sp.dataset.go)return;sp.dataset.go='1';if(lkNeed()&&lkGet().cred)setTimeout(lockBio,0);var m=splashMusic();sp.classList.add('play');setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.remove()},700)},m?2600:200)};
+window.splashEnd=function(){var sp=document.getElementById('splash');if(!sp||sp.dataset.go)return;sp.dataset.go='1';if(lkNeed()&&lkGet().cred)try{lockBio()}catch(e){}var m=splashMusic();sp.classList.add('play');setTimeout(function(){sp.classList.add('out');setTimeout(function(){sp.remove()},700)},m?2600:200)};
 
 document.addEventListener('pointerdown',function(e){var el=e.target.closest('button,a,.tile,.stat,select,input[type=checkbox],input[type=radio],.fItem');if(!el)return;
  if(el.matches('.delBtn,.danger'))return SFX('del');if(el.closest('.bnav'))return SFX('nav');if(el.matches('.fab,#fab'))return SFX('open');if(el.matches('.xbtn,[aria-label=Zamknij],.ghost'))return SFX('close');if(el.closest('.seg,.opGrid'))return SFX('toggle');SFX('tap')},true);
