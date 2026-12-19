@@ -109,15 +109,15 @@ button:active{transform:scale(.96);filter:brightness(1.08)}
 
 .stt{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .c{position:relative}
-.tmr{position:absolute;right:calc(16px*var(--s));top:calc(52px*var(--s));width:calc(92px*var(--s));text-align:center;font-variant-numeric:tabular-nums;z-index:2}
-.tmr svg{width:calc(70px*var(--s));height:calc(70px*var(--s));display:block;margin:0 auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
-.tmr .tl{display:block;font-weight:900;font-size:calc(15px*var(--s));color:#14213d;margin-top:2px;white-space:nowrap}
-.tmr .tc{display:block;font-size:calc(11px*var(--s));color:#6b7280}
+.tmr{position:absolute;right:calc(14px*var(--s));top:calc(50px*var(--s));width:min(calc(150px*var(--s)),36%);container-type:inline-size;text-align:center;font-variant-numeric:tabular-nums;z-index:2}
+.tmr svg{width:80%;height:auto;aspect-ratio:1;display:block;margin:0 auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+.tmr .tl{display:block;font-weight:900;font-size:min(calc(19px*var(--s)),14.5cqw);color:#14213d;margin-top:2px;white-space:nowrap}
+.tmr .tc{display:block;font-size:min(calc(13px*var(--s)),10cqw);color:#6b7280}
 .tmr.soon .tl{color:#c27c00}
 .tmr.over .tl{color:#fff;background:#ff2d2d;border-radius:999px;padding:1px 6px;animation:tmrBlink 1s steps(2,start) infinite}
 .tmr.over .tc{color:#d64545;font-weight:800}
 .tmr.over svg{animation:tmrShake 1s ease-in-out infinite}
-.tmr .bell{position:absolute;left:-4px;top:-8px;font-size:calc(26px*var(--s));animation:bellRing .6s ease-in-out infinite;transform-origin:50% 10%;filter:drop-shadow(0 0 6px #ffd400)}
+.tmr .bell{position:absolute;left:0;top:-6px;font-size:calc(34px*var(--s));animation:bellRing .6s ease-in-out infinite;transform-origin:50% 10%;filter:drop-shadow(0 0 6px #ffd400)}
 @keyframes tmrShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-3deg)}}
 @keyframes tmrBlink{50%{background:#ffd400;color:#7a0000}}
 @keyframes bellRing{0%,100%{transform:rotate(0)}25%{transform:rotate(22deg)}75%{transform:rotate(-22deg)}}
