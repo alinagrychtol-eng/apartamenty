@@ -86,6 +86,8 @@ button:active{transform:scale(.96);filter:brightness(1.08)}
 .kT1{font-weight:900;font-size:15px;letter-spacing:.5em;filter:drop-shadow(0 2px 0 #4a2f05)}
 .kT2{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:38px;line-height:1.05;filter:drop-shadow(0 2px 0 #4a2f05) drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 .kT3{color:#fff;font-weight:800;font-size:18px;margin-top:2px}
+
+@media (max-width:700px){header{flex-wrap:wrap;gap:8px;padding:14px}.kCoin,.kLogo{width:60px;height:60px}.kT1{font-size:11px;letter-spacing:.35em}.kT2{font-size:28px}.kT3{font-size:15px}#clock{font-size:24px}header>div:last-child{margin-left:auto}.box{margin:20px 12px;padding:20px}}
 </style>
 </head>
 <body>
@@ -117,7 +119,8 @@ function fbLoad(){if(window.firebase&&firebase.firestore)return Promise.resolve(
 function plErr(e){var c=(e&&e.code)||'';return {'auth/invalid-credential':'Zły e-mail albo hasło.','auth/invalid-login-credentials':'Zły e-mail albo hasło.','auth/wrong-password':'Złe hasło.','auth/user-not-found':'Nie ma takiego konta.','auth/network-request-failed':'Brak internetu.','auth/too-many-requests':'Za dużo prób – poczekaj chwilę.','permission-denied':'Firebase nie pozwala – sprawdź reguły bazy.'}[c]||(e&&e.message)||String(e)}
 // konfiguracja przychodzi w linku od Aliny: klucze.html#k=...
 function readCfg(){var h=location.hash.match(/k=([^&]+)/);if(h){try{var c=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(h[1])))));localStorage.setItem(CFG_KEY,JSON.stringify(c));history.replaceState(null,'',location.pathname)}catch(e){}}try{return JSON.parse(localStorage.getItem(CFG_KEY)||'null')}catch(e){return null}}
-function screenNoCfg(){$('app').innerHTML='<div class="box"><h3>Brak połączenia</h3><p>Otwórz na tym tablecie link z aplikacji Aliny: Ustawienia → Klucze w sklepie → „Link dla tabletu”.</p></div>'}
+function screenNoCfg(){$('app').innerHTML='<div class="box"><h3>Brak połączenia</h3><p>Otwórz na tym tablecie link z aplikacji Aliny: Ustawienia → Klucze w sklepie → „Link dla tabletu”.</p><p><b>W aplikacji na telefonie:</b> skopiuj ten link i wklej tutaj:</p><textarea id="pasteLink" rows="3" placeholder="Wklej link dla tabletu" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px;border-radius:12px;border:2px solid #c9d3e0"></textarea><button onclick="pasteCfg()" style="width:100%;margin-top:10px;padding:16px;border:0;border-radius:14px;background:#1f9d55;color:#fff;font-size:20px;font-weight:800">🔗 Połącz</button><div id="pasteErr" style="color:#d64545;margin-top:8px"></div></div>'}
+window.pasteCfg=function(){var t=($('pasteLink').value||'').trim(),m=t.match(/k=([^&\s]+)/);if(!m){$('pasteErr').textContent='To nie jest link dla tabletu – musi zawierać „#k=”.';return}location.hash='k='+m[1];location.reload()};
 function screenLogin(msg){$('app').innerHTML='<div class="box"><h3>Logowanie</h3><p>Alina wpisuje tu raz swój e-mail i hasło z aplikacji. Tablet zapamięta logowanie.</p><input id="em" type="email" placeholder="e-mail" autocomplete="username"><input id="pw" type="password" placeholder="hasło" autocomplete="current-password"><div class="err" id="er">'+esc(msg||'')+'</div><button class="give" id="lg">Zaloguj</button></div>';
  $('lg').onclick=function(){$('er').textContent='';firebase.auth().signInWithEmailAndPassword($('em').value.trim(),$('pw').value).catch(function(e){$('er').textContent=plErr(e)})}}
 function col(){return fbDb.collection('users').doc(fbUser.uid).collection('data')}
