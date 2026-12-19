@@ -96,16 +96,26 @@ button:active{transform:scale(.96);filter:brightness(1.08)}
 #cfm .cfSp{position:absolute;color:#ffd84a;font-size:26px;opacity:0;text-shadow:0 0 8px #fff3a0,0 0 16px #ffd700;animation:cfTw 1.3s ease-in-out infinite}
 #cfm .cfSp.s1{left:0;top:4px}#cfm .cfSp.s2{right:2px;top:26px;font-size:30px;animation-delay:.45s}#cfm .cfSp.s3{right:14px;bottom:2px;font-size:20px;animation-delay:.85s}
 @keyframes cfTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(90deg)}}
+
+.kCoinW{width:84px;height:84px;flex:none;perspective:500px}
+.kCoinW .kCoin{position:relative;width:84px;height:84px;background:none;box-shadow:none;transform-style:preserve-3d;animation:kSpin 6s linear infinite}
+.kCoinW .kF,.kCoinW .kB{position:absolute;inset:0;border-radius:50%;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:inset 0 0 0 4px #E3B44F,inset 0 0 0 6px #8a6420,0 4px 14px rgba(0,0,0,.45)}
+.kCoinW .kF{background:radial-gradient(circle at 35% 30%,#2a5d9e,#0c2650 70%)}
+.kCoinW .kB{transform:rotateY(180deg);background:#0c2650}
+.kCoinW .kB img{width:100%;height:100%;object-fit:cover;display:block}
+.kCoinW .kB::after,.kCoinW .kF::after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 0 4px #E3B44F,inset 0 0 0 6px #8a6420;background:linear-gradient(115deg,rgba(255,255,255,0) 35%,rgba(255,240,200,.35) 50%,rgba(255,255,255,0) 65%)}
+@keyframes kSpin{from{transform:rotateY(0)}to{transform:rotateY(360deg)}}
+@media (max-width:700px){.kCoinW,.kCoinW .kCoin{width:60px;height:60px}}
 </style>
 </head>
 <body>
-<header><div class="kBrand"><div class="kCoin"><svg class="kLogo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="kG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D98B"/><stop offset=".5" stop-color="#E3B44F"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs>
+<header><div class="kBrand"><div class="kCoinW"><div class="kCoin"><div class="kF"><svg class="kLogo" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="kG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6D98B"/><stop offset=".5" stop-color="#E3B44F"/><stop offset="1" stop-color="#B8862B"/></linearGradient></defs>
 <circle class="spRing" cx="100" cy="100" r="88" fill="none" stroke="url(#kG)" stroke-width="4"/>
 <circle class="spRing2" cx="100" cy="100" r="78" fill="none" stroke="url(#kG)" stroke-width="1.2" opacity=".6"/>
 <path class="spA" d="M44 140 L74 58 L104 140 M56 112 L92 112" fill="none" stroke="url(#kG)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
 <path class="spGl" d="M158 78 A32 32 0 1 0 156 124 L156 104 L134 104" fill="none" stroke="url(#kG)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
 <path class="spRoof" d="M62 44 L100 22 L138 44" fill="none" stroke="url(#kG)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg></div><div><div class="kT1">APARTAMENTY</div><div class="kT2">Hetmańska</div><div class="kT3">🔑 Klucze</div></div></div><div><div id="clock"></div><div id="date"></div></div></header>
+</svg></div><div class="kB"><img src="sklep.jpg" alt=""></div></div></div><div><div class="kT1">APARTAMENTY</div><div class="kT2">Hetmańska</div><div class="kT3">🔑 Klucze</div></div></div><div><div id="clock"></div><div id="date"></div></div></header>
 <div class="st" id="st"></div>
 <main id="app"></main>
 <div id="toast"></div>
