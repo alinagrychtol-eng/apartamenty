@@ -68,6 +68,13 @@ button:active{transform:scale(.96);filter:brightness(1.08)}
 .pt{position:fixed;pointer-events:none;z-index:20;font-size:calc(26px*var(--s));will-change:transform,opacity;animation:pt 1s cubic-bezier(.15,.7,.3,1) forwards}
 @keyframes pt{from{opacity:1;transform:translate(0,0) scale(.6) rotate(0)}to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(var(--r))}}
 #toast{transition:opacity .3s}
+
+#cfm{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+#cfm .cfBox{background:#fff;color:#1B1F24;border-radius:26px;padding:28px 24px;width:min(460px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);animation:cfIn .18s ease-out}
+#cfm .cfIc{font-size:64px;line-height:1}#cfm .cfT{font-size:30px;font-weight:900;margin:10px 0 6px}#cfm .cfS{font-size:24px;margin-bottom:22px}
+#cfm button{display:block;width:100%;border:0;border-radius:18px;font-size:24px;font-weight:900;padding:20px;margin-top:12px;color:#fff;cursor:pointer}
+#cfm .cfNo{background:#E3E6EA!important;color:#333!important}
+@keyframes cfIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
@@ -105,7 +112,7 @@ function card(b,kind){var k=KEYS[key(b)]||{},p=b.payment||'Brak wpłaty',pc=p===
  late=stt==='with'&&new Date(b.endDate+'T'+(b.endTime||b.timeOut||'12:00'))<new Date(),
  h='<div class="c st-'+stt+(late?' late':'')+'" data-k="'+enc+'">'
  +'<div class="stt">'+(stt==='wait'?'⏳ Czeka na klucze':stt==='with'?'🔑 Klucze u gościa'+(k.g?' od '+hm(k.g):''):'✅ Klucze oddane '+hm(k.r))+'</div>'
- +'<div class="apt">'+esc(short(b.apartment))+'</div><div class="guest">'+esc(b.guest||'?')+'</div><div class="row"><span class="price">'+money(b.price)+'</span><span class="pay '+pc+'">'+esc(p)+'</span></div><div class="row dt"><span>'+esc(fdm(b.startDate))+' – '+esc(fdm(b.endDate))+'</span></div><div class="row tm"><span'+(kind==='in'?' class="hi"':'')+'>przyjazd <b>'+esc(b.startTime||b.timeIn||'—')+'</b></span><span'+(kind!=='in'?' class="hi"':'')+'>wyjazd <b>'+esc(b.endTime||b.timeOut||'—')+'</b></span></div>'+(late?'<div class="lateTxt">⏰ Po terminie – klucze nie oddane!</div>':'');
+ +'<div class="apt">'+esc(short(b.apartment))+'</div><div class="guest">'+esc(b.guest||'?')+'</div><div class="row">'+(stt==='wait'?'<span class="price">'+money(b.price)+'</span>':'<span></span>')+'<span class="pay '+pc+'">'+esc(p)+'</span></div><div class="row dt"><span>'+esc(fdm(b.startDate))+' – '+esc(fdm(b.endDate))+'</span></div><div class="row tm"><span'+(kind==='in'?' class="hi"':'')+'>przyjazd <b>'+esc(b.startTime||b.timeIn||'—')+'</b></span><span'+(kind!=='in'?' class="hi"':'')+'>wyjazd <b>'+esc(b.endTime||b.timeOut||'—')+'</b></span></div>'+(late?'<div class="lateTxt">⏰ Po terminie – klucze nie oddane!</div>':'');
  if(stt==='wait')h+='<button class="give" onclick="mark(\''+enc+'\',\'g\')">🔑 Wydaj klucze</button>';
  else if(stt==='with')h+='<button class="ret" onclick="mark(\''+enc+'\',\'r\')">↩️ Przyjmij klucze</button>';
  if(k.r)h+='<a class="undo" onclick="undo(\''+enc+'\',\'r\')">cofnij oddanie</a>';else if(k.g)h+='<a class="undo" onclick="undo(\''+enc+'\',\'g\')">cofnij wydanie</a>';
@@ -142,8 +149,13 @@ function fit(){var R=document.documentElement,lo=innerWidth<600?0.8:0.5,v=1.25;R
 var _fitT;addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(function(){if(fbUser)fit()},200)});
 function ntfy(txt){if(!cfg||!cfg.topic)return;try{fetch('https://ntfy.sh/'+encodeURIComponent(cfg.topic),{method:'POST',body:txt,headers:{'Title':'Klucze','Tags':'key'}}).catch(function(){})}catch(e){}}
 function save(k,f,val){var ref=col().doc('shortTermKeys');return fbDb.runTransaction(function(tx){return tx.get(ref).then(function(d){var m={};try{m=JSON.parse((d.data()||{}).v||'{}')}catch(e){}var o=m[k]||{};if(val==null)delete o[f];else o[f]=val;m[k]=o;tx.set(ref,{v:JSON.stringify(m),t:Date.now(),dev:'tablet'})})})}
-window.mark=function(enc,f){var k=decodeURIComponent(enc),now=Date.now(),a=k.split('|');try{var ev=window.event,bt=ev&&ev.target&&ev.target.closest?ev.target.closest('button'):null;if(bt){bt.disabled=true;burst(bt,f==='g'?['🔑','✨','⭐','🎉']:['↩️','✨','🧹','💫'])}SND[f==='g'?'give':'ret']();FLASH[enc]=f;FLASH['_t'+enc]=Date.now()}catch(e){}save(k,f,now).then(function(){var t=(f==='g'?'🔑 Klucze WYDANE':'↩️ Klucze ODDANE')+' – '+short(a[0])+' – '+hm(now);toast(t);ntfy(t)},function(e){toast('❌ '+plErr(e));render()})};
-window.undo=function(enc,f){if(!confirm('Cofnąć?'))return;SND.undo();var k=decodeURIComponent(enc),a=k.split('|');save(k,f,null).then(function(){var t='↩️ Cofnięto '+(f==='g'?'wydanie':'oddanie')+' kluczy – '+short(a[0]);toast(t);ntfy(t)})};
+
+function askBig(ic,title,sub,okTxt,okCol,fn){var o=document.getElementById('cfm');if(o)o.remove();o=document.createElement('div');o.id='cfm';o.innerHTML='<div class="cfBox"><div class="cfIc">'+ic+'</div><div class="cfT">'+title+'</div><div class="cfS">'+sub+'</div><button class="cfOk" style="background:'+okCol+'">'+okTxt+'</button><button class="cfNo">✖ Anuluj</button></div>';document.body.appendChild(o);o.querySelector('.cfNo').onclick=function(){o.remove()};o.onclick=function(e){if(e.target===o)o.remove()};o.querySelector('.cfOk').onclick=function(){o.remove();fn()}}
+function bkOf(enc){var k=decodeURIComponent(enc),a=k.split('|');return {apt:short(a[0]),guest:a[2]||''}}
+window.mark=function(enc,f){var b=bkOf(enc),g=f==='g';askBig(g?'🔑':'↩️',(g?'Wydać klucze?':'Przyjąć klucze?'),'<b>'+esc(b.apt)+'</b><br>'+esc(b.guest),g?'✔ TAK, WYDAJĘ':'✔ TAK, PRZYJMUJĘ',g?'#2E9D3A':'#F07C1E',function(){markDo(enc,f)})};
+window.undo=function(enc,f){var b=bkOf(enc);askBig('⚠️','Cofnąć '+(f==='g'?'wydanie':'oddanie')+' kluczy?','<b>'+esc(b.apt)+'</b><br>'+esc(b.guest),'✔ TAK, COFNIJ','#D93025',function(){undoDo(enc,f)})};
+window.markDo=function(enc,f){var k=decodeURIComponent(enc),now=Date.now(),a=k.split('|');try{var cd=document.querySelector('.c[data-k="'+enc+'"]'),bt=cd?cd.querySelector(f==='g'?'.give':'.ret'):null;if(bt){bt.disabled=true;burst(bt,f==='g'?['🔑','✨','⭐','🎉']:['↩️','✨','🧹','💫'])}SND[f==='g'?'give':'ret']();FLASH[enc]=f;FLASH['_t'+enc]=Date.now()}catch(e){}save(k,f,now).then(function(){var t=(f==='g'?'🔑 Klucze WYDANE':'↩️ Klucze ODDANE')+' – '+short(a[0])+' – '+hm(now);toast(t);ntfy(t)},function(e){toast('❌ '+plErr(e));render()})};
+window.undoDo=function(enc,f){SND.undo();var k=decodeURIComponent(enc),a=k.split('|');save(k,f,null).then(function(){var t='↩️ Cofnięto '+(f==='g'?'wydanie':'oddanie')+' kluczy – '+short(a[0]);toast(t);ntfy(t)})};
 window.logout=function(){if(confirm('Wylogować tablet?'))firebase.auth().signOut()};
 cfg=readCfg();
 if(!cfg||!cfg.fb)screenNoCfg();else fbLoad().then(function(){if(!firebase.apps.length)firebase.initializeApp(cfg.fb);fbDb=firebase.firestore();firebase.auth().onAuthStateChanged(function(u){fbUser=u;if(u)start();else{unsub.forEach(function(x){x()});unsub=[];$('st').textContent='';screenLogin()}})},function(e){$('app').innerHTML='<div class="box"><h3>Brak internetu</h3><p>'+esc(e)+'</p></div>'});
