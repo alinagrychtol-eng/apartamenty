@@ -221,7 +221,7 @@ function fxAfter(){var cards=[].slice.call(document.querySelectorAll('.c[data-k]
 document.addEventListener('pointerdown',function(){ac()},{passive:true});
 function fit(){var R=document.documentElement,lo=innerWidth<600?0.8:0.5,v=1.25;R.style.setProperty('--s',v);while(v>lo&&(R.scrollHeight>innerHeight+2||R.scrollWidth>innerWidth+2)){v=Math.round((v-0.05)*100)/100;R.style.setProperty('--s',v)}}
 var _fitT;addEventListener('resize',function(){clearTimeout(_fitT);_fitT=setTimeout(function(){if(fbUser)fit()},200)});
-function ntfy(txt){if(!cfg||!cfg.topic)return;try{fetch('https://ntfy.sh/'+encodeURIComponent(cfg.topic),{method:'POST',body:txt,headers:{'Title':'Klucze','Tags':'key'}}).catch(function(){})}catch(e){}}
+function ntfy(txt){if(!cfg||!cfg.topic)return;var g=txt.indexOf('WYDANE')>=0;try{fetch('https://ntfy.sh/'+encodeURIComponent(cfg.topic),{method:'POST',body:txt,headers:g?{'Title':'Gosc odebral klucze','Tags':'key,bell','Priority':'high'}:(txt.indexOf('ODDANE')>=0?{'Title':'Gosc oddal klucze','Tags':'leftwards_arrow_with_hook,key','Priority':'high'}:{'Title':'Klucze','Tags':'key'})}).catch(function(){})}catch(e){}}
 function save(k,f,val){var ref=col().doc('shortTermKeys');return fbDb.runTransaction(function(tx){return tx.get(ref).then(function(d){var m={};try{m=JSON.parse((d.data()||{}).v||'{}')}catch(e){}var o=m[k]||{};if(val==null)delete o[f];else o[f]=val;m[k]=o;tx.set(ref,{v:JSON.stringify(m),t:Date.now(),dev:'tablet'})})})}
 
 
