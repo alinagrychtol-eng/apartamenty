@@ -518,10 +518,13 @@ function lkNeed(){var o=lkGet();return !!o.pin}
 document.addEventListener('visibilitychange',function(){if(document.hidden)lkHidden=Date.now();else if(lkNeed()&&lkHidden&&Date.now()-lkHidden>60000&&$('lock').style.display==='none'){lkShow('unlock')}});
 /* ===== ARKUSZ AKCJI (przytrzymaj kafelek) ===== */
 window.actClose=function(){$('actOv').classList.remove('show')};
+window.markDirty=function(apt){var now=new Date(),last=null,inH=false;bookings.concat(history).forEach(function(b){var e=en(b);if(b&&b.apartment===apt&&e&&e<=now&&(b.checkedOut||history.indexOf(b)>=0)&&(!last||e>en(last)))last=b});
+ if(!last){toast('Brak wcześniejszego gościa w '+apt);actClose();return}var hi=history.indexOf(last);if(hi>=0){history.splice(hi,1);bookings.push(last)}
+ last.checkedOut=true;last.cleaningStatus='Do posprzątania';delete last.cleanedAt;save();actClose();renderBookings();renderSchedule();toast(apt+' – do sprzątania ('+(last.guest||'gość')+')')};
 function actOpen(apt){var z=aptState(apt),h='',ix=function(b){return bookings.indexOf(b)};
  if(z.cur)h+='<button type="button" class="actBtn warn" onclick="checkout('+ix(z.cur)+');actClose();renderSchedule()">🔑 Zwolnij – '+esc(z.cur.guest||'gość')+' oddał(a) klucze</button>';
  if(z.dirty){var d=ix(z.dirty);h+='<button type="button" class="actBtn ok" onclick="cleaning('+d+',\'Czysty / Gotowy\');actClose();renderSchedule()">✓ Posprzątane</button>'}
- if(!z.cur&&!z.dirty){var last=null;bookings.forEach(function(b){if(b.apartment===apt&&b.checkedOut&&(b.cleaningStatus==='Czysty / Gotowy'||!b.cleaningStatus)&&(!last||en(b)>en(last)))last=b});if(last)h+='<button type="button" class="actBtn" onclick="cleaning('+ix(last)+',\'Do posprzątania\');actClose();renderSchedule()">🧽 Oznacz: do sprzątania</button>'}
+ if(!z.cur&&!z.dirty)h+='<button type="button" class="actBtn" onclick="markDirty(\''+apt+'\')">🧽 Oznacz: do sprzątania</button>';
  h+='<button type="button" class="actBtn warn" onclick="actClose();openApt(\''+apt+'\');setTimeout(function(){var t=$(\'issTxt\');if(t){t.scrollIntoView({block:\'center\'});t.focus()}},350)">🔧 Zgłoś usterkę</button><button type="button" class="actBtn" onclick="actClose();newIn(\''+apt+'\')">＋ Nowa rezerwacja tutaj</button><button type="button" class="actBtn" onclick="actClose();openApt(\''+apt+'\')">Otwórz kartę apartamentu</button>';
  $('actTitle').textContent=apt;$('actBody').innerHTML=h;$('actOv').classList.add('show');SFX('open')}
 (function(){var t=null,lp=false,sx=0,sy=0;document.addEventListener('pointerdown',function(e){var el=e.target.closest('.tile');if(!el)return;lp=false;sx=e.clientX;sy=e.clientY;clearTimeout(t);t=setTimeout(function(){lp=true;var a=el.getAttribute('onclick').match(/openApt\('([^']+)'\)/);if(a){if(navigator.vibrate)navigator.vibrate(15);actOpen(a[1])}},500)},true);
